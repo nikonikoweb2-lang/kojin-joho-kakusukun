@@ -765,6 +765,7 @@
         let liveScanTimer = null;
         let lastLiveCorners = null;
         let lastLiveDetected = false;
+        let liveMissCount = 0;
         const liveProbeCanvas = document.createElement('canvas');
         const liveProbeCtx = liveProbeCanvas.getContext('2d');
 
@@ -790,6 +791,7 @@
             stopLiveScanLoop();
             lastLiveCorners = null;
             lastLiveDetected = false;
+            liveMissCount = 0;
             liveCamStatus.textContent = '📄 書類の紙を画面に写してください';
             liveCamStatus.classList.remove('detected');
 
@@ -817,10 +819,15 @@
                     lastLiveDetected = true;
                     liveCamStatus.textContent = '✅ 紙を認識しました！下の丸ボタンで撮影';
                     liveCamStatus.classList.add('detected');
+                    liveMissCount = 0;
                 } else {
-                    lastLiveDetected = false;
-                    liveCamStatus.textContent = '📄 書類の紙を画面に写してください';
-                    liveCamStatus.classList.remove('detected');
+                    liveMissCount++;
+                    if (liveMissCount >= 3) {
+                        lastLiveDetected = false;
+                        lastLiveCorners = null;
+                        liveCamStatus.textContent = '📄 書類の紙を画面に写してください';
+                        liveCamStatus.classList.remove('detected');
+                    }
                 }
                 drawLiveCameraOverlay();
             }, 220);
@@ -1059,9 +1066,299 @@
             scanSourceImg = null;
         };
 
-        // 紙の四隅を自動認識するアルゴリズム（完全ローカル・高速）
+        // 紙の四隅を自動認識する高精度アルゴリズム（中央代表色＋穴埋め＋最大連結成分＋凸包＋最大面積四角形）
         function detectDocumentCorners(img) {
             return detectDocumentCornersDetailed(img).corners;
+        }
+
+        function detectDocumentCornersFromPixels(data, w, h) {
+            const fallback = [
+                { x: 0.06, y: 0.06 },
+                { x: 0.94, y: 0.06 },
+                { x: 0.94, y: 0.94 },
+                { x: 0.06, y: 0.94 }
+            ];
+            const N = w * h;
+            if (N < 100) return { detected: false, corners: fallback };
+
+            // 1. 中央領域（紙が写っている可能性が高い領域）の上位明るい画素から「紙の代表色」を推定
+            const centerSamples = [];
+            const y0c = Math.floor(h * 0.30), y1c = Math.floor(h * 0.70);
+            const x0c = Math.floor(w * 0.30), x1c = Math.floor(w * 0.70);
+            for (let y = y0c; y < y1c; y += 2) {
+                for (let x = x0c; x < x1c; x += 2) {
+                    const i = (y * w + x) * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                    centerSamples.push({ r, g, b, lum, score: lum - sat * 0.6 });
+                }
+            }
+            centerSamples.sort((a, b) => b.score - a.score);
+            const topCount = Math.max(10, Math.floor(centerSamples.length * 0.28));
+            let paperR = 0, paperG = 0, paperB = 0, paperLum = 0;
+            for (let k = 0; k < topCount; k++) {
+                paperR += centerSamples[k].r;
+                paperG += centerSamples[k].g;
+                paperB += centerSamples[k].b;
+                paperLum += centerSamples[k].lum;
+            }
+            paperR /= topCount;
+            paperG /= topCount;
+            paperB /= topCount;
+            paperLum /= topCount;
+
+            // 2. 各画素の「紙らしさスコア（0〜255）」を算出（紙代表色への近さ＋明るさ＋低彩度）
+            const rawScore = new Uint8Array(N);
+            const hist = new Int32Array(256);
+            for (let p = 0; p < N; p++) {
+                const i = p * 4;
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                const dr = r - paperR, dg = g - paperG, db = b - paperB;
+                const colorDist = Math.sqrt(dr * dr + dg * dg + db * db); // 0..441
+                const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                // 紙代表色に近いほど高く、彩度が高い（木目・机・手など）と大きく減点
+                let s = 255 - colorDist * 1.15 - Math.max(0, sat - 28) * 1.1;
+                // 紙より極端に暗い影・背景も減点（ただし文字の黒は後の穴埋めで吸収）
+                if (lum < paperLum - 65) s -= (paperLum - 65 - lum) * 0.5;
+                const val = s < 0 ? 0 : (s > 255 ? 255 : Math.round(s));
+                rawScore[p] = val;
+                hist[val]++;
+            }
+
+            // 3. 大津の二値化（Otsu's method）で紙と背景の最適しきい値を自動決定
+            let totalSum = 0;
+            for (let t = 0; t < 256; t++) totalSum += t * hist[t];
+            let sumB = 0, wB = 0, maxVar = -1, bestT = 140;
+            for (let t = 0; t < 256; t++) {
+                wB += hist[t];
+                if (wB === 0) continue;
+                const wF = N - wB;
+                if (wF === 0) break;
+                sumB += t * hist[t];
+                const mB = sumB / wB;
+                const mF = (totalSum - sumB) / wF;
+                const between = wB * wF * (mB - mF) * (mB - mF);
+                if (between > maxVar) {
+                    maxVar = between;
+                    bestT = t;
+                }
+            }
+            // 分離度が弱すぎる（背景と紙がほぼ同色など）場合は少し高めに締める
+            const thresh = Math.max(85, Math.min(220, bestT));
+
+            let mask = new Uint8Array(N);
+            for (let p = 0; p < N; p++) {
+                mask[p] = rawScore[p] >= thresh ? 1 : 0;
+            }
+
+            // 4. モルフォロジー演算（クロージング：膨張2回→収縮2回で紙上の文字・罫線の穴を埋め、オープニング：収縮1→膨張1で細いノイズを切断）
+            function morph(src, isDilate) {
+                const dst = new Uint8Array(N);
+                for (let y = 1; y < h - 1; y++) {
+                    const row = y * w;
+                    for (let x = 1; x < w - 1; x++) {
+                        let hit = isDilate ? 0 : 1;
+                        for (let dy = -1; dy <= 1; dy++) {
+                            const r2 = (y + dy) * w;
+                            for (let dx = -1; dx <= 1; dx++) {
+                                const v = src[r2 + x + dx];
+                                if (isDilate) {
+                                    if (v) { hit = 1; break; }
+                                } else {
+                                    if (!v) { hit = 0; break; }
+                                }
+                            }
+                            if ((isDilate && hit) || (!isDilate && !hit)) break;
+                        }
+                        dst[row + x] = hit;
+                    }
+                }
+                return dst;
+            }
+            mask = morph(mask, true);
+            mask = morph(mask, true);
+            mask = morph(mask, false);
+            mask = morph(mask, false);
+            mask = morph(mask, false);
+            mask = morph(mask, true);
+
+            // 5. 最大連結成分（BFS）を抽出（画面中央寄りの大きな1枚の塊だけを選び、机の端のゴミや反射を完全無視）
+            const labels = new Int32Array(N);
+            const queue = new Int32Array(N);
+            let bestLabel = 0;
+            let bestScore = -1;
+            let currentLabel = 0;
+            const cxImg = w / 2, cyImg = h / 2;
+
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const idx = y * w + x;
+                    if (!mask[idx] || labels[idx]) continue;
+                    currentLabel++;
+                    let head = 0, tail = 0;
+                    queue[tail++] = idx;
+                    labels[idx] = currentLabel;
+                    let area = 0, sumX = 0, sumY = 0;
+                    while (head < tail) {
+                        const cur = queue[head++];
+                        const cy = Math.floor(cur / w);
+                        const cx = cur - cy * w;
+                        area++;
+                        sumX += cx;
+                        sumY += cy;
+                        if (cx > 1 && mask[cur - 1] && !labels[cur - 1]) { labels[cur - 1] = currentLabel; queue[tail++] = cur - 1; }
+                        if (cx < w - 2 && mask[cur + 1] && !labels[cur + 1]) { labels[cur + 1] = currentLabel; queue[tail++] = cur + 1; }
+                        if (cy > 1 && mask[cur - w] && !labels[cur - w]) { labels[cur - w] = currentLabel; queue[tail++] = cur - w; }
+                        if (cy < h - 2 && mask[cur + w] && !labels[cur + w]) { labels[cur + w] = currentLabel; queue[tail++] = cur + w; }
+                    }
+                    const areaRatio = area / N;
+                    if (areaRatio < 0.10 || areaRatio > 0.94) continue;
+                    const meanX = sumX / area;
+                    const meanY = sumY / area;
+                    const distFromCenter = Math.hypot((meanX - cxImg) / w, (meanY - cyImg) / h);
+                    // 面積が大きく、かつ画面中央に近い塊を最優先
+                    const compScore = areaRatio * (1.2 - distFromCenter);
+                    if (compScore > bestScore) {
+                        bestScore = compScore;
+                        bestLabel = currentLabel;
+                    }
+                }
+            }
+
+            if (bestLabel === 0) return { detected: false, corners: fallback };
+
+            // 6. 最大連結成分の輪郭ピクセルだけを収集
+            const boundary = [];
+            for (let y = 1; y < h - 1; y++) {
+                const row = y * w;
+                for (let x = 1; x < w - 1; x++) {
+                    const idx = row + x;
+                    if (labels[idx] !== bestLabel) continue;
+                    if (labels[idx - 1] !== bestLabel || labels[idx + 1] !== bestLabel ||
+                        labels[idx - w] !== bestLabel || labels[idx + w] !== bestLabel) {
+                        boundary.push({ x, y });
+                    }
+                }
+            }
+            if (boundary.length < 16) return { detected: false, corners: fallback };
+
+            // 7. 凸包（Andrew's Monotone Chain）
+            boundary.sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+            const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+            const lower = [];
+            for (const p of boundary) {
+                while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+                lower.push(p);
+            }
+            const upper = [];
+            for (let i = boundary.length - 1; i >= 0; i--) {
+                const p = boundary[i];
+                while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+                upper.push(p);
+            }
+            lower.pop();
+            upper.pop();
+            let hull = lower.concat(upper);
+            if (hull.length < 4) return { detected: false, corners: fallback };
+
+            // 頂点が多すぎる場合は最も直線に近い頂点を削って最大32点に圧縮
+            while (hull.length > 32) {
+                let minArea = Infinity, minIdx = 0;
+                const m = hull.length;
+                for (let i = 0; i < m; i++) {
+                    const prev = hull[(i - 1 + m) % m];
+                    const curr = hull[i];
+                    const next = hull[(i + 1) % m];
+                    const triArea = Math.abs(cross(prev, curr, next));
+                    if (triArea < minArea) {
+                        minArea = triArea;
+                        minIdx = i;
+                    }
+                }
+                hull.splice(minIdx, 1);
+            }
+
+            // 8. 凸包から最大面積の4頂点（四角形）を厳密探索 O(m^2)
+            const m = hull.length;
+            let bestQuad = null;
+            let bestQuadArea = -1;
+            const triArea2 = (a, b, c) => Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+
+            for (let i = 0; i < m; i++) {
+                let j = (i + 1) % m;
+                let l = (i + 3) % m;
+                for (let k = i + 2; k < m; k++) {
+                    if (i === 0 && k === m - 1) continue;
+                    // j を [i+1 .. k-1] で最大化
+                    while (true) {
+                        const jNext = (j + 1) % m;
+                        if (jNext === k) break;
+                        if (triArea2(hull[i], hull[jNext], hull[k]) >= triArea2(hull[i], hull[j], hull[k])) {
+                            j = jNext;
+                        } else break;
+                    }
+                    // l を [k+1 .. i-1] で最大化
+                    if (l === k) l = (k + 1) % m;
+                    while (true) {
+                        const lNext = (l + 1) % m;
+                        if (lNext === i) break;
+                        if (triArea2(hull[k], hull[lNext], hull[i]) >= triArea2(hull[k], hull[l], hull[i])) {
+                            l = lNext;
+                        } else break;
+                    }
+                    const totalArea = triArea2(hull[i], hull[j], hull[k]) + triArea2(hull[k], hull[l], hull[i]);
+                    if (totalArea > bestQuadArea) {
+                        bestQuadArea = totalArea;
+                        bestQuad = [hull[i], hull[j], hull[k], hull[l]];
+                    }
+                }
+            }
+
+            if (!bestQuad) return { detected: false, corners: fallback };
+
+            // 9. [TL, TR, BR, BL] の時計回り順に正規化
+            const qcx = (bestQuad[0].x + bestQuad[1].x + bestQuad[2].x + bestQuad[3].x) / 4;
+            const qcy = (bestQuad[0].y + bestQuad[1].y + bestQuad[2].y + bestQuad[3].y) / 4;
+            bestQuad.sort((a, b) => Math.atan2(a.y - qcy, a.x - qcx) - Math.atan2(b.y - qcy, b.x - qcx));
+            let tlIdx = 0, minSum = Infinity;
+            for (let i = 0; i < 4; i++) {
+                const s = bestQuad[i].x + bestQuad[i].y;
+                if (s < minSum) { minSum = s; tlIdx = i; }
+            }
+            const ordered = [
+                bestQuad[tlIdx],
+                bestQuad[(tlIdx + 1) % 4],
+                bestQuad[(tlIdx + 2) % 4],
+                bestQuad[(tlIdx + 3) % 4]
+            ];
+
+            // 10. 四角形らしさ検証（面積・内角50°〜130°・辺の長さ比）
+            const quadRatio = (bestQuadArea * 0.5) / N;
+            if (quadRatio < 0.12 || quadRatio > 0.95) return { detected: false, corners: fallback };
+
+            for (let i = 0; i < 4; i++) {
+                const prev = ordered[(i + 3) % 4];
+                const curr = ordered[i];
+                const next = ordered[(i + 1) % 4];
+                const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+                const v2x = next.x - curr.x, v2y = next.y - curr.y;
+                const len1 = Math.hypot(v1x, v1y);
+                const len2 = Math.hypot(v2x, v2y);
+                if (len1 < 12 || len2 < 12) return { detected: false, corners: fallback };
+                const cosA = (v1x * v2x + v1y * v2y) / (len1 * len2);
+                const deg = Math.acos(Math.max(-1, Math.min(1, cosA))) * (180 / Math.PI);
+                if (deg < 50 || deg > 130) return { detected: false, corners: fallback };
+            }
+
+            return {
+                detected: true,
+                corners: ordered.map(p => ({
+                    x: Math.max(0, Math.min(1, p.x / w)),
+                    y: Math.max(0, Math.min(1, p.y / h))
+                }))
+            };
         }
 
         function detectDocumentCornersDetailed(img) {
@@ -1072,7 +1369,7 @@
                 { x: 0.06, y: 0.94 }
             ];
             try {
-                const maxDim = 260;
+                const maxDim = 220;
                 const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
                 const w = Math.max(32, Math.round(img.width * scale));
                 const h = Math.max(32, Math.round(img.height * scale));
@@ -1082,119 +1379,7 @@
                 const cCtx = c.getContext('2d');
                 cCtx.drawImage(img, 0, 0, w, h);
                 const data = cCtx.getImageData(0, 0, w, h).data;
-
-                // グレースケール化
-                const gray = new Float32Array(w * h);
-                for (let i = 0; i < w * h; i++) {
-                    gray[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-                }
-
-                // 3x3 ぼかし
-                const blur = new Float32Array(w * h);
-                for (let y = 1; y < h - 1; y++) {
-                    for (let x = 1; x < w - 1; x++) {
-                        let s = 0;
-                        for (let dy = -1; dy <= 1; dy++) {
-                            for (let dx = -1; dx <= 1; dx++) {
-                                s += gray[(y + dy) * w + (x + dx)];
-                            }
-                        }
-                        blur[y * w + x] = s / 9;
-                    }
-                }
-
-                // 画面中央（紙）と外周（机・背景）の平均輝度を比較
-                let centerSum = 0, centerCnt = 0;
-                for (let y = Math.floor(h * 0.3); y < Math.floor(h * 0.7); y++) {
-                    for (let x = Math.floor(w * 0.3); x < Math.floor(w * 0.7); x++) {
-                        centerSum += blur[y * w + x];
-                        centerCnt++;
-                    }
-                }
-                const centerAvg = centerSum / Math.max(1, centerCnt);
-
-                let borderSum = 0, borderCnt = 0;
-                for (let x = 0; x < w; x++) {
-                    borderSum += blur[w + x] + blur[(h - 2) * w + x];
-                    borderCnt += 2;
-                }
-                for (let y = 0; y < h; y++) {
-                    borderSum += blur[y * w + 1] + blur[y * w + (w - 2)];
-                    borderCnt += 2;
-                }
-                const borderAvg = borderSum / Math.max(1, borderCnt);
-
-                // 手法A: 紙が背景より明るい場合は輝度しきい値で紙領域の四隅を抽出
-                const pts = [];
-                if (centerAvg - borderAvg > 18) {
-                    const thresh = borderAvg + (centerAvg - borderAvg) * 0.45;
-                    for (let y = 2; y < h - 2; y++) {
-                        for (let x = 2; x < w - 2; x++) {
-                            if (blur[y * w + x] >= thresh) {
-                                // 境界ピクセルのみ採用
-                                if (blur[y * w + x - 1] < thresh || blur[y * w + x + 1] < thresh ||
-                                    blur[(y - 1) * w + x] < thresh || blur[(y + 1) * w + x] < thresh) {
-                                    pts.push({ x, y });
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 手法B: 輝度差が小さい場合はSobelエッジ強度の上位点から抽出
-                if (pts.length < 40) {
-                    const mag = new Float32Array(w * h);
-                    let maxMag = 0;
-                    for (let y = 2; y < h - 2; y++) {
-                        for (let x = 2; x < w - 2; x++) {
-                            const gx = -blur[(y - 1) * w + (x - 1)] + blur[(y - 1) * w + (x + 1)]
-                                       - 2 * blur[y * w + (x - 1)] + 2 * blur[y * w + (x + 1)]
-                                       - blur[(y + 1) * w + (x - 1)] + blur[(y + 1) * w + (x + 1)];
-                            const gy = -blur[(y - 1) * w + (x - 1)] - 2 * blur[(y - 1) * w + x] - blur[(y - 1) * w + (x + 1)]
-                                       + blur[(y + 1) * w + (x - 1)] + 2 * blur[(y + 1) * w + x] + blur[(y + 1) * w + (x + 1)];
-                            const m = Math.hypot(gx, gy);
-                            mag[y * w + x] = m;
-                            if (m > maxMag) maxMag = m;
-                        }
-                    }
-                    const edgeThresh = Math.max(35, maxMag * 0.25);
-                    for (let y = 2; y < h - 2; y++) {
-                        for (let x = 2; x < w - 2; x++) {
-                            if (mag[y * w + x] >= edgeThresh) {
-                                pts.push({ x, y });
-                            }
-                        }
-                    }
-                }
-
-                if (pts.length < 20) return { detected: false, corners: fallback };
-
-                // 四隅の極値（x+y 最小=TL, x-y 最大=TR, x+y 最大=BR, x-y 最小=BL）
-                let tl = pts[0], tr = pts[0], br = pts[0], bl = pts[0];
-                for (const p of pts) {
-                    if (p.x + p.y < tl.x + tl.y) tl = p;
-                    if (p.x - p.y > tr.x - tr.y) tr = p;
-                    if (p.x + p.y > br.x + br.y) br = p;
-                    if (p.x - p.y < bl.x - bl.y) bl = p;
-                }
-
-                // 面積チェック（極端に小さい・潰れた四角形はフォールバック）
-                const quadArea = 0.5 * Math.abs(
-                    (tl.x * tr.y + tr.x * br.y + br.x * bl.y + bl.x * tl.y) -
-                    (tl.y * tr.x + tr.y * br.x + br.y * bl.x + bl.y * tl.x)
-                );
-                const ratio = quadArea / (w * h);
-                if (ratio < 0.16 || ratio > 0.96) return { detected: false, corners: fallback };
-
-                return {
-                    detected: true,
-                    corners: [
-                        { x: Math.max(0, Math.min(1, tl.x / w)), y: Math.max(0, Math.min(1, tl.y / h)) },
-                        { x: Math.max(0, Math.min(1, tr.x / w)), y: Math.max(0, Math.min(1, tr.y / h)) },
-                        { x: Math.max(0, Math.min(1, br.x / w)), y: Math.max(0, Math.min(1, br.y / h)) },
-                        { x: Math.max(0, Math.min(1, bl.x / w)), y: Math.max(0, Math.min(1, bl.y / h)) }
-                    ]
-                };
+                return detectDocumentCornersFromPixels(data, w, h);
             } catch (e) {
                 return { detected: false, corners: fallback };
             }
