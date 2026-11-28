@@ -492,6 +492,118 @@
             background: var(--emerald-700);
         }
 
+        /* 全画面スキャンカメラモーダル */
+        .camera-modal {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background: #000000;
+            z-index: 65;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .camera-topbar {
+            flex-shrink: 0;
+            padding: 10px 14px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            background: rgba(0, 0, 0, 0.72);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .camera-stage {
+            flex: 1 1 0;
+            min-height: 0;
+            position: relative;
+            background: #000000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #cameraVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .camera-guide {
+            position: absolute;
+            inset: 7% 7%;
+            pointer-events: none;
+        }
+        .camera-guide-corner {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-color: rgba(16, 185, 129, 0.95);
+            border-style: solid;
+            border-width: 0;
+            filter: drop-shadow(0 0 4px rgba(0,0,0,0.75));
+        }
+        .camera-guide-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 8px; }
+        .camera-guide-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 8px; }
+        .camera-guide-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 8px; }
+        .camera-guide-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 8px; }
+        .camera-guide-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.65);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .camera-bottombar {
+            flex-shrink: 0;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 14px 18px;
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .camera-side-btn {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            min-width: 88px;
+            text-align: center;
+        }
+        .camera-shutter-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 5px solid rgba(16, 185, 129, 0.95);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .camera-shutter-btn:active {
+            transform: scale(0.92);
+            background: #d1fae5;
+        }
+
         /* 保存・自動リネームセクション */
         .rename-box {
             max-width: 540px;
@@ -616,10 +728,10 @@
             <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" multiple class="hidden" onchange="window.handleFilesSelected(event, false)">
 
             <div class="entry-grid">
-                <button type="button" class="btn-entry bg-emerald" onclick="document.getElementById('cameraInput').value=''; document.getElementById('cameraInput').click();">
+                <button type="button" class="btn-entry bg-emerald" onclick="window.openScanCamera()">
                     <span class="icon">📸</span>
                     <span class="label">カメラで撮影してスキャン</span>
-                    <span class="sub">スマホ背面カメラで静止画撮影 → 台形補正へ</span>
+                    <span class="sub">ガイド枠付きカメラで撮影 → 自動枠検出・台形補正へ</span>
                 </button>
 
                 <button type="button" class="btn-entry bg-teal" onclick="document.getElementById('fileInput').value=''; document.getElementById('fileInput').click();">
@@ -645,7 +757,7 @@
                         <span style="font-size:0.74rem; color:var(--gray-500);">タップで切替・並び替え・追加ができます</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <button type="button" class="btn-action btn-indigo" onclick="document.getElementById('cameraInput').value=''; document.getElementById('cameraInput').click();">
+                        <button type="button" class="btn-action btn-indigo" onclick="window.openScanCamera()">
                             📸 追加撮影
                         </button>
                         <button type="button" class="btn-action btn-outline" onclick="document.getElementById('fileInput').value=''; document.getElementById('fileInput').click();">
@@ -824,6 +936,35 @@
         </div>
     </div>
 
+    <!-- 📷 全画面スキャンカメラモーダル（ガイド枠付き・撮影後に自動で書類枠検出へ遷移） -->
+    <div id="cameraModal" class="camera-modal hidden">
+        <div class="camera-topbar">
+            <span>📷 書類スキャン撮影</span>
+            <button type="button" class="btn-action btn-outline" style="padding:5px 10px; font-size:0.75rem;" onclick="window.closeScanCamera()">
+                ✕ 閉じる
+            </button>
+        </div>
+        <div class="camera-stage">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-guide">
+                <div class="camera-guide-corner tl"></div>
+                <div class="camera-guide-corner tr"></div>
+                <div class="camera-guide-corner bl"></div>
+                <div class="camera-guide-corner br"></div>
+            </div>
+            <div class="camera-guide-hint">📄 書類全体が緑の枠に入るように撮影してください</div>
+        </div>
+        <div class="camera-bottombar">
+            <button type="button" class="camera-side-btn" onclick="window.fallbackToNativeCamera()">
+                📱 標準カメラ
+            </button>
+            <button type="button" class="camera-shutter-btn" onclick="window.captureFromScanCamera()" aria-label="撮影する"></button>
+            <button type="button" class="camera-side-btn" onclick="window.switchScanCameraFacing()">
+                🔄 表/裏切替
+            </button>
+        </div>
+    </div>
+
     <!-- トースト通知 -->
     <div id="toastBox" class="hidden"></div>
 
@@ -966,6 +1107,117 @@
             const fileList = event.target.files;
             if (!fileList || fileList.length === 0) return;
             processIncomingFiles(Array.from(fileList), fromCamera);
+        };
+
+        // =========================================================================
+        // 4-B. 全画面スキャンカメラ制御（getUserMedia＋固定L字ガイド枠＋標準カメラフォールバック）
+        // =========================================================================
+        const cameraModal = document.getElementById('cameraModal');
+        const cameraVideo = document.getElementById('cameraVideo');
+        let activeCameraStream = null;
+        let currentFacingMode = 'environment';
+
+        function stopCameraStreamOnly() {
+            if (activeCameraStream) {
+                activeCameraStream.getTracks().forEach(t => {
+                    try { t.stop(); } catch (e) {}
+                });
+                activeCameraStream = null;
+            }
+            if (cameraVideo) {
+                cameraVideo.srcObject = null;
+            }
+        }
+
+        window.closeScanCamera = function() {
+            stopCameraStreamOnly();
+            cameraModal.classList.add('hidden');
+        };
+
+        window.fallbackToNativeCamera = function() {
+            window.closeScanCamera();
+            const inp = document.getElementById('cameraInput');
+            inp.value = '';
+            inp.click();
+        };
+
+        async function startCameraWithFacing(facingMode) {
+            stopCameraStreamOnly();
+            const constraintsList = [
+                { video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+                { video: { facingMode: facingMode }, audio: false },
+                { video: true, audio: false }
+            ];
+            let lastErr = null;
+            for (const c of constraintsList) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia(c);
+                    activeCameraStream = stream;
+                    cameraVideo.srcObject = stream;
+                    await cameraVideo.play();
+                    return true;
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error('Camera unavailable');
+        }
+
+        window.openScanCamera = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                window.fallbackToNativeCamera();
+                return;
+            }
+            cameraModal.classList.remove('hidden');
+            try {
+                await startCameraWithFacing(currentFacingMode);
+            } catch (err) {
+                console.warn('アプリ内カメラの起動に失敗したため標準カメラへ切り替えます:', err);
+                window.closeScanCamera();
+                showToast('カメラ権限がないため標準カメラを起動します');
+                window.fallbackToNativeCamera();
+            }
+        };
+
+        window.switchScanCameraFacing = async function() {
+            currentFacingMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
+            try {
+                await startCameraWithFacing(currentFacingMode);
+            } catch (err) {
+                showToast('カメラの切替ができませんでした');
+            }
+        };
+
+        window.captureFromScanCamera = function() {
+            if (!cameraVideo || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+                showToast('カメラ映像の準備中です。少し待ってからもう一度押してください');
+                return;
+            }
+            let w = cameraVideo.videoWidth;
+            let h = cameraVideo.videoHeight;
+            if (w > MAX_SOURCE_DIMENSION || h > MAX_SOURCE_DIMENSION) {
+                const scale = MAX_SOURCE_DIMENSION / Math.max(w, h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+            }
+            const rawCanvas = document.createElement('canvas');
+            rawCanvas.width = w;
+            rawCanvas.height = h;
+            const ctx = rawCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(cameraVideo, 0, 0, w, h);
+
+            window.closeScanCamera();
+
+            const detected = detectDocumentCorners(rawCanvas);
+            pendingCropQueue.push({
+                rawCanvas: rawCanvas,
+                pageIndexToUpdate: -1,
+                initialCorners: detected.corners,
+                autoDetected: detected.detected
+            });
+            openNextInCropQueue();
         };
 
         async function processIncomingFiles(files, openCropModalImmediately) {
