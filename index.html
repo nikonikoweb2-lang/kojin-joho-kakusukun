@@ -789,48 +789,10 @@
 
         function startLiveScanLoop() {
             stopLiveScanLoop();
-            lastLiveCorners = null;
-            lastLiveDetected = false;
-            liveMissCount = 0;
-            liveCamStatus.textContent = '📄 書類の紙を画面に写してください';
+            liveCamStatus.textContent = '📄 白いガイド枠に書類を合わせて撮影';
             liveCamStatus.classList.remove('detected');
-
-            liveScanTimer = setInterval(() => {
-                if (!activeCameraStream || !cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
-                const vw = cameraVideo.videoWidth;
-                const vh = cameraVideo.videoHeight;
-                const scale = Math.min(1, 220 / Math.max(vw, vh));
-                const pw = Math.max(32, Math.round(vw * scale));
-                const ph = Math.max(32, Math.round(vh * scale));
-                liveProbeCanvas.width = pw;
-                liveProbeCanvas.height = ph;
-                liveProbeCtx.drawImage(cameraVideo, 0, 0, pw, ph);
-
-                const res = detectDocumentCornersDetailed(liveProbeCanvas);
-                if (res.detected) {
-                    if (lastLiveCorners) {
-                        lastLiveCorners = lastLiveCorners.map((p, i) => ({
-                            x: p.x * 0.55 + res.corners[i].x * 0.45,
-                            y: p.y * 0.55 + res.corners[i].y * 0.45
-                        }));
-                    } else {
-                        lastLiveCorners = res.corners;
-                    }
-                    lastLiveDetected = true;
-                    liveCamStatus.textContent = '✅ 紙を認識しました！下の丸ボタンで撮影';
-                    liveCamStatus.classList.add('detected');
-                    liveMissCount = 0;
-                } else {
-                    liveMissCount++;
-                    if (liveMissCount >= 3) {
-                        lastLiveDetected = false;
-                        lastLiveCorners = null;
-                        liveCamStatus.textContent = '📄 書類の紙を画面に写してください';
-                        liveCamStatus.classList.remove('detected');
-                    }
-                }
-                drawLiveCameraOverlay();
-            }, 220);
+            drawLiveCameraOverlay();
+            liveScanTimer = setInterval(drawLiveCameraOverlay, 400);
         }
 
         function stopLiveScanLoop() {
@@ -843,6 +805,7 @@
             }
         }
 
+        // ブレない落ち着いた固定L字ガイド枠（撮影後に静止画で正確に紙を認識します）
         function drawLiveCameraOverlay() {
             const rect = cameraOverlayCanvas.getBoundingClientRect();
             const cw = Math.round(rect.width);
@@ -854,11 +817,8 @@
             }
             cameraOverlayCtx.clearRect(0, 0, cw, ch);
 
-            const vw = cameraVideo.videoWidth;
-            const vh = cameraVideo.videoHeight;
-            if (!vw || !vh) return;
-
-            // object-fit: contain の実表示領域を算出
+            const vw = cameraVideo.videoWidth || cw;
+            const vh = cameraVideo.videoHeight || ch;
             const videoAspect = vw / vh;
             const boxAspect = cw / ch;
             let dispW, dispH, offsetX, offsetY;
@@ -874,42 +834,44 @@
                 offsetY = 0;
             }
 
-            if (lastLiveDetected && lastLiveCorners) {
-                const pts = lastLiveCorners.map(c => ({
-                    x: offsetX + c.x * dispW,
-                    y: offsetY + c.y * dispH
-                }));
-                cameraOverlayCtx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+            const padX = dispW * 0.08;
+            const padY = dispH * 0.08;
+            const gx = offsetX + padX;
+            const gy = offsetY + padY;
+            const gw = dispW - padX * 2;
+            const gh = dispH - padY * 2;
+            const arm = Math.max(24, Math.min(gw, gh) * 0.12);
+
+            // 外側を軽く暗くする
+            cameraOverlayCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+            cameraOverlayCtx.fillRect(0, 0, cw, gy);
+            cameraOverlayCtx.fillRect(0, gy + gh, cw, ch - (gy + gh));
+            cameraOverlayCtx.fillRect(0, gy, gx, gh);
+            cameraOverlayCtx.fillRect(gx + gw, gy, cw - (gx + gw), gh);
+
+            // 薄い破線枠
+            cameraOverlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            cameraOverlayCtx.lineWidth = 1.5;
+            cameraOverlayCtx.setLineDash([8, 8]);
+            cameraOverlayCtx.strokeRect(gx, gy, gw, gh);
+            cameraOverlayCtx.setLineDash([]);
+
+            // 四隅のはっきりしたL字マーカー
+            cameraOverlayCtx.strokeStyle = '#34d399';
+            cameraOverlayCtx.lineWidth = 4;
+            cameraOverlayCtx.lineCap = 'round';
+            const corners = [
+                [gx, gy, 1, 1],
+                [gx + gw, gy, -1, 1],
+                [gx + gw, gy + gh, -1, -1],
+                [gx, gy + gh, 1, -1]
+            ];
+            for (const [cx, cy, dx, dy] of corners) {
                 cameraOverlayCtx.beginPath();
-                cameraOverlayCtx.moveTo(pts[0].x, pts[0].y);
-                cameraOverlayCtx.lineTo(pts[1].x, pts[1].y);
-                cameraOverlayCtx.lineTo(pts[2].x, pts[2].y);
-                cameraOverlayCtx.lineTo(pts[3].x, pts[3].y);
-                cameraOverlayCtx.closePath();
-                cameraOverlayCtx.fill();
-
-                cameraOverlayCtx.strokeStyle = '#34d399';
-                cameraOverlayCtx.lineWidth = 4;
+                cameraOverlayCtx.moveTo(cx, cy + dy * arm);
+                cameraOverlayCtx.lineTo(cx, cy);
+                cameraOverlayCtx.lineTo(cx + dx * arm, cy);
                 cameraOverlayCtx.stroke();
-
-                pts.forEach(p => {
-                    cameraOverlayCtx.beginPath();
-                    cameraOverlayCtx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-                    cameraOverlayCtx.fillStyle = '#10b981';
-                    cameraOverlayCtx.fill();
-                    cameraOverlayCtx.lineWidth = 3;
-                    cameraOverlayCtx.strokeStyle = '#ffffff';
-                    cameraOverlayCtx.stroke();
-                });
-            } else {
-                // 未検出時はガイド枠をうっすら表示
-                const mX = dispW * 0.08;
-                const mY = dispH * 0.08;
-                cameraOverlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-                cameraOverlayCtx.lineWidth = 2;
-                cameraOverlayCtx.setLineDash([10, 8]);
-                cameraOverlayCtx.strokeRect(offsetX + mX, offsetY + mY, dispW - mX * 2, dispH - mY * 2);
-                cameraOverlayCtx.setLineDash([]);
             }
         }
 
@@ -961,7 +923,7 @@
                 showMessage('カメラの準備中です。もう1秒待ってから押してください。');
                 return;
             }
-            const capturedCorners = (lastLiveDetected && lastLiveCorners) ? lastLiveCorners.map(p => ({ x: p.x, y: p.y })) : null;
+            const capturedCorners = null;
             const tempC = document.createElement('canvas');
             tempC.width = cameraVideo.videoWidth;
             tempC.height = cameraVideo.videoHeight;
@@ -1006,6 +968,8 @@
             if (nextBtn) {
                 nextBtn.classList.toggle('hidden', scanTargetMode === 'replace');
             }
+            document.body.style.overflow = 'hidden';
+            prepareScanBgCache();
             scanModal.classList.remove('hidden');
             renderScanPreview();
         }
@@ -1054,11 +1018,13 @@
             cCtx.rotate(Math.PI / 2);
             cCtx.drawImage(scanSourceImg, -scanSourceImg.width / 2, -scanSourceImg.height / 2);
             scanSourceImg = await canvasToImageElement(c);
+            prepareScanBgCache();
             scanCorners = detectDocumentCorners(scanSourceImg);
             renderScanPreview();
         };
 
         window.skipScanModal = async function() {
+            document.body.style.overflow = '';
             scanModal.classList.add('hidden');
             if (!scanSourceImg) return;
             if (scanTargetMode === 'replace') return;
@@ -1349,8 +1315,14 @@
                 if (len1 < 12 || len2 < 12) return { detected: false, corners: fallback };
                 const cosA = (v1x * v2x + v1y * v2y) / (len1 * len2);
                 const deg = Math.acos(Math.max(-1, Math.min(1, cosA))) * (180 / Math.PI);
-                if (deg < 50 || deg > 130) return { detected: false, corners: fallback };
+                if (deg < 65 || deg > 115) return { detected: false, corners: fallback };
             }
+            const topLen = Math.hypot(ordered[1].x - ordered[0].x, ordered[1].y - ordered[0].y);
+            const botLen = Math.hypot(ordered[2].x - ordered[3].x, ordered[2].y - ordered[3].y);
+            const leftLen = Math.hypot(ordered[3].x - ordered[0].x, ordered[3].y - ordered[0].y);
+            const rightLen = Math.hypot(ordered[2].x - ordered[1].x, ordered[2].y - ordered[1].y);
+            if (Math.min(topLen, botLen) / Math.max(topLen, botLen) < 0.55) return { detected: false, corners: fallback };
+            if (Math.min(leftLen, rightLen) / Math.max(leftLen, rightLen) < 0.55) return { detected: false, corners: fallback };
 
             return {
                 detected: true,
@@ -1385,25 +1357,58 @@
             }
         }
 
+        const scanBgCanvas = document.createElement('canvas');
+        const scanBgCtx = scanBgCanvas.getContext('2d');
+        const SCAN_PAD = 34; // 画像の外周に余白を設け、端の丸も指で確実に掴めるようにする
+        let scanImgBox = { x: SCAN_PAD, y: SCAN_PAD, w: 300, h: 400 };
+        let scanRafPending = false;
+
+        function prepareScanBgCache() {
+            if (!scanSourceImg) return;
+            const maxPreview = 640;
+            const scale = Math.min(1, maxPreview / Math.max(scanSourceImg.width, scanSourceImg.height));
+            const iw = Math.max(120, Math.round(scanSourceImg.width * scale));
+            const ih = Math.max(120, Math.round(scanSourceImg.height * scale));
+            const totalW = iw + SCAN_PAD * 2;
+            const totalH = ih + SCAN_PAD * 2;
+
+            scanImgBox = { x: SCAN_PAD, y: SCAN_PAD, w: iw, h: ih };
+            scanBgCanvas.width = totalW;
+            scanBgCanvas.height = totalH;
+            scanBgCtx.fillStyle = '#111827';
+            scanBgCtx.fillRect(0, 0, totalW, totalH);
+            scanBgCtx.drawImage(scanSourceImg, SCAN_PAD, SCAN_PAD, iw, ih);
+
+            scanCanvas.width = totalW;
+            scanCanvas.height = totalH;
+        }
+
+        function scheduleScanRender() {
+            if (scanRafPending) return;
+            scanRafPending = true;
+            requestAnimationFrame(() => {
+                scanRafPending = false;
+                renderScanPreview();
+            });
+        }
+
         function renderScanPreview() {
             if (!scanSourceImg) return;
-            const maxPreview = 900;
-            const scale = Math.min(1, maxPreview / Math.max(scanSourceImg.width, scanSourceImg.height));
-            const pw = Math.round(scanSourceImg.width * scale);
-            const ph = Math.round(scanSourceImg.height * scale);
-            if (scanCanvas.width !== pw || scanCanvas.height !== ph) {
-                scanCanvas.width = pw;
-                scanCanvas.height = ph;
-            }
-            scanCtx.clearRect(0, 0, pw, ph);
-            scanCtx.drawImage(scanSourceImg, 0, 0, pw, ph);
+            if (!scanBgCanvas.width || !scanBgCanvas.height) prepareScanBgCache();
+
+            const cw = scanCanvas.width;
+            const ch = scanCanvas.height;
+            const { x: ix, y: iy, w: iw, h: ih } = scanImgBox;
+
+            // キャッシュ済み背景を一発コピー（超高速・スマホでも60fps）
+            scanCtx.drawImage(scanBgCanvas, 0, 0);
 
             // 選択領域の外側を暗くする
-            const pts = scanCorners.map(c => ({ x: c.x * pw, y: c.y * ph }));
+            const pts = scanCorners.map(c => ({ x: ix + c.x * iw, y: iy + c.y * ih }));
             scanCtx.save();
-            scanCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            scanCtx.fillStyle = 'rgba(0, 0, 0, 0.48)';
             scanCtx.beginPath();
-            scanCtx.rect(0, 0, pw, ph);
+            scanCtx.rect(ix, iy, iw, ih);
             scanCtx.moveTo(pts[0].x, pts[0].y);
             scanCtx.lineTo(pts[3].x, pts[3].y);
             scanCtx.lineTo(pts[2].x, pts[2].y);
@@ -1413,7 +1418,7 @@
             scanCtx.restore();
 
             // 紙の枠線
-            const lineW = Math.max(3, Math.round(Math.min(pw, ph) * 0.006));
+            const lineW = Math.max(3, Math.round(Math.min(iw, ih) * 0.007));
             scanCtx.strokeStyle = '#10b981';
             scanCtx.lineWidth = lineW;
             scanCtx.beginPath();
@@ -1424,17 +1429,64 @@
             scanCtx.closePath();
             scanCtx.stroke();
 
-            // 四隅のハンドル
-            const handleR = Math.max(14, Math.round(Math.min(pw, ph) * 0.032));
+            // 四隅のハンドル（指で見やすく掴みやすい大きめ丸＋中心の十字）
+            const handleR = Math.max(18, Math.round(Math.min(iw, ih) * 0.042));
             pts.forEach((p, idx) => {
+                const active = (idx === scanDragIdx);
                 scanCtx.beginPath();
-                scanCtx.arc(p.x, p.y, handleR, 0, Math.PI * 2);
-                scanCtx.fillStyle = (idx === scanDragIdx) ? '#facc15' : '#10b981';
+                scanCtx.arc(p.x, p.y, active ? handleR * 1.15 : handleR, 0, Math.PI * 2);
+                scanCtx.fillStyle = active ? 'rgba(250, 204, 21, 0.9)' : 'rgba(16, 185, 129, 0.85)';
                 scanCtx.fill();
                 scanCtx.lineWidth = Math.max(3, lineW);
                 scanCtx.strokeStyle = '#ffffff';
                 scanCtx.stroke();
+
+                // 中心点
+                scanCtx.beginPath();
+                scanCtx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+                scanCtx.fillStyle = '#ffffff';
+                scanCtx.fill();
             });
+
+            // ドラッグ中は反対側の上部に「拡大ルーペ（2.2倍＋十字線）」を表示して指で隠れないようにする
+            if (scanDragIdx >= 0) {
+                const dp = pts[scanDragIdx];
+                const loupeR = Math.max(54, Math.round(Math.min(cw, ch) * 0.14));
+                const lx = (dp.x < cw * 0.5) ? (cw - loupeR - 14) : (loupeR + 14);
+                const ly = loupeR + 14;
+                const zoom = 2.2;
+
+                scanCtx.save();
+                scanCtx.beginPath();
+                scanCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+                scanCtx.clip();
+
+                scanCtx.fillStyle = '#111827';
+                scanCtx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+                const srcSpan = (loupeR * 2) / zoom;
+                scanCtx.drawImage(
+                    scanBgCanvas,
+                    dp.x - srcSpan / 2, dp.y - srcSpan / 2, srcSpan, srcSpan,
+                    lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2
+                );
+
+                // ルーペ中央の赤い十字線
+                scanCtx.strokeStyle = '#ef4444';
+                scanCtx.lineWidth = 2;
+                scanCtx.beginPath();
+                scanCtx.moveTo(lx - 14, ly);
+                scanCtx.lineTo(lx + 14, ly);
+                scanCtx.moveTo(lx, ly - 14);
+                scanCtx.lineTo(lx, ly + 14);
+                scanCtx.stroke();
+                scanCtx.restore();
+
+                scanCtx.beginPath();
+                scanCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+                scanCtx.lineWidth = 4;
+                scanCtx.strokeStyle = '#facc15';
+                scanCtx.stroke();
+            }
         }
 
         function getScanPointerNorm(e) {
@@ -1450,48 +1502,59 @@
                 clientX = e.clientX;
                 clientY = e.clientY;
             }
+            // Canvas内部座標（パディング込み）へ変換してから画像領域 [0..1] へ正規化
+            const cx = ((clientX - rect.left) / rect.width) * scanCanvas.width;
+            const cy = ((clientY - rect.top) / rect.height) * scanCanvas.height;
+            const nx = (cx - scanImgBox.x) / scanImgBox.w;
+            const ny = (cy - scanImgBox.y) / scanImgBox.h;
             return {
-                x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-                y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+                x: Math.max(0, Math.min(1, nx)),
+                y: Math.max(0, Math.min(1, ny)),
+                rawX: cx,
+                rawY: cy
             };
         }
 
         function onScanPointerDown(e) {
             if (!scanSourceImg) return;
+            if (e.touches && e.touches.length > 1) return;
             if (e.cancelable) e.preventDefault();
             const pos = getScanPointerNorm(e);
             let bestIdx = -1;
-            let bestDist = 0.14; // タッチしやすい広めの判定半径
+            let bestDistPx = Math.max(64, Math.min(scanImgBox.w, scanImgBox.h) * 0.22);
             scanCorners.forEach((c, i) => {
-                const d = Math.hypot(c.x - pos.x, c.y - pos.y);
-                if (d < bestDist) {
-                    bestDist = d;
+                const px = scanImgBox.x + c.x * scanImgBox.w;
+                const py = scanImgBox.y + c.y * scanImgBox.h;
+                const d = Math.hypot(px - pos.rawX, py - pos.rawY);
+                if (d < bestDistPx) {
+                    bestDistPx = d;
                     bestIdx = i;
                 }
             });
             scanDragIdx = bestIdx;
-            if (scanDragIdx >= 0) renderScanPreview();
+            if (scanDragIdx >= 0) scheduleScanRender();
         }
 
         function onScanPointerMove(e) {
             if (scanDragIdx < 0) return;
             if (e.cancelable) e.preventDefault();
             const pos = getScanPointerNorm(e);
-            scanCorners[scanDragIdx] = pos;
-            renderScanPreview();
+            scanCorners[scanDragIdx] = { x: pos.x, y: pos.y };
+            scheduleScanRender();
         }
 
         function onScanPointerUp() {
             if (scanDragIdx >= 0) {
                 scanDragIdx = -1;
-                renderScanPreview();
+                scheduleScanRender();
             }
         }
 
-        scanCanvas.addEventListener('mousedown', onScanPointerDown);
+        const scanCanvasWrap = scanCanvas.parentElement;
+        scanCanvasWrap.addEventListener('mousedown', onScanPointerDown);
         window.addEventListener('mousemove', onScanPointerMove);
         window.addEventListener('mouseup', onScanPointerUp);
-        scanCanvas.addEventListener('touchstart', onScanPointerDown, { passive: false });
+        scanCanvasWrap.addEventListener('touchstart', onScanPointerDown, { passive: false });
         window.addEventListener('touchmove', onScanPointerMove, { passive: false });
         window.addEventListener('touchend', onScanPointerUp);
 
@@ -1665,6 +1728,7 @@
                 await new Promise(r => setTimeout(r, 30));
                 const warpedCanvas = warpAndEnhanceDocument(scanSourceImg, scanCorners, scanFilterMode);
                 const resultImg = await canvasToImageElement(warpedCanvas);
+                document.body.style.overflow = '';
                 scanModal.classList.add('hidden');
                 if (scanTargetMode === 'replace') {
                     const page = getCurrentPage();
