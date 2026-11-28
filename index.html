@@ -491,6 +491,82 @@
         .modal-footer-confirm:hover {
             background: var(--emerald-700);
         }
+        .modal-footer-actions {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .modal-footer-send-pc {
+            flex: 1;
+            background: #2563eb;
+            color: #ffffff;
+            padding: 11px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+        }
+        .modal-footer-send-pc:hover {
+            background: #1d4ed8;
+        }
+
+        /* スマホ⇔PC Wi-Fi連携パネル＆バナー */
+        .sync-host-card {
+            background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+            border: 2px solid #93c5fd;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .sync-host-info {
+            flex: 1 1 260px;
+        }
+        .sync-host-qr-wrap {
+            background: #ffffff;
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 6px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .sync-host-qr-wrap img {
+            width: 124px;
+            height: 124px;
+            display: block;
+            margin: 0 auto;
+        }
+        .sync-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-top: 6px;
+        }
+        .sync-client-banner {
+            background: #1d4ed8;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+        }
 
         /* 全画面スキャンカメラモーダル */
         .camera-modal {
@@ -680,15 +756,17 @@
         @media (max-width: 640px) {
             .brand-title { font-size: 0.96rem; }
             .card { padding: 10px; }
-            .toolbar-box { padding: 6px 8px; }
-            .btn-seg { padding: 5px 7px; font-size: 0.72rem; }
+            .toolbar-box { padding: 6px 8px; gap: 6px; }
+            .btn-seg { padding: 6px 8px; font-size: 0.72rem; }
+            .btn-action { padding: 7px 9px; font-size: 0.74rem; }
+            #canvasContainer { max-height: 62vh; }
             .modal-backdrop { padding: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
             .modal-card { border-radius: 12px; }
             .modal-header { padding: 6px 10px; font-size: 0.8rem; }
             .modal-body { padding: 6px; }
             .modal-footer { padding: 6px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
             .modal-footer .btn-action { padding: 5px 8px; font-size: 0.72rem; }
-            .modal-footer-confirm { padding: 10px 12px; font-size: 0.88rem; }
+            .modal-footer-confirm, .modal-footer-send-pc { padding: 10px 8px; font-size: 0.84rem; }
         }
     </style>
 </head>
@@ -713,6 +791,32 @@
     </header>
 
     <main class="main-container">
+
+        <!-- 📱 スマホ連携中バナー（QRコードから開いたスマホ側のみ表示） -->
+        <div id="syncClientBanner" class="sync-client-banner hidden">
+            <span>🔗 パソコン連携中（撮影後に「💻 パソコンへ送る」または「📱 スマホで墨消し」を選べます）</span>
+        </div>
+
+        <!-- 💻 PC側：スマホからWi-Fi直接受信パネル（連携サーバー起動時のみ自動表示） -->
+        <section id="syncHostPanel" class="sync-host-card hidden">
+            <div class="sync-host-info">
+                <div style="font-weight:800; color:#1e3a8a; font-size:0.96rem; margin-bottom:4px;">
+                    📱 スマホで撮影 → このパソコンへ直接送る（Wi-Fi連携・外部送信ゼロ）
+                </div>
+                <p style="margin:0; font-size:0.78rem; color:#334155; line-height:1.55;">
+                    <strong>① 先に</strong>同じWi-Fiのスマホで右のQRコードを読み取る → <strong>②</strong> スマホ画面で撮影＆自動スキャン → <strong>③</strong>「💻 パソコンへ送る」を押すと、<strong>外部サーバーを通らずにこのパソコン画面へ自動で届きます</strong>。<br>
+                    <span id="syncHttpsHint" class="hidden" style="color:#b45309; font-weight:700;">※初回にスマホで「プライバシーが保護されません」と出たら、「詳細設定」→「アクセスする（安全ではありません）」を1回押すと、アプリ内スキャンカメラが使えます。</span>
+                </p>
+                <div class="sync-status-pill" id="syncHostStatus">🟢 スマホからの受信待機中…</div>
+                <div style="margin-top:6px; font-size:0.72rem; color:#475569; word-break:break-all;">
+                    スマホ用URL：<code id="syncLanUrlText" style="background:#fff; padding:2px 6px; border-radius:4px; border:1px solid #cbd5e1;"></code>
+                </div>
+            </div>
+            <div class="sync-host-qr-wrap">
+                <img id="syncHostQrImg" src="" alt="スマホ連携用QRコード">
+                <div style="font-size:0.68rem; font-weight:700; color:#1e40af; margin-top:2px;">スマホカメラで読取</div>
+            </div>
+        </section>
 
         <!-- ステップ1：書類の撮影・画像追加エリア -->
         <section id="uploadCard" class="card">
@@ -756,12 +860,21 @@
                         <span style="background:var(--emerald-100); color:var(--emerald-800); font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">📄 ページ一覧 (<span id="pageCountLabel">1</span>枚)</span>
                         <span style="font-size:0.74rem; color:var(--gray-500);">タップで切替・並び替え・追加ができます</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                        <button type="button" id="sendCurrentPageToPcBtn" class="btn-action hidden" style="background:#2563eb; color:#fff;" onclick="window.sendCurrentPageToPc()">
+                            💻 このページをPCへ送る
+                        </button>
                         <button type="button" class="btn-action btn-indigo" onclick="window.openScanCamera()">
                             📸 追加撮影
                         </button>
                         <button type="button" class="btn-action btn-outline" onclick="document.getElementById('fileInput').value=''; document.getElementById('fileInput').click();">
                             ➕ 画像追加
+                        </button>
+                        <button type="button" class="btn-action btn-outline" style="color:var(--red-600); border-color:#fecaca;" onclick="window.deleteCurrentPage()">
+                            🗑️ この写真を削除
+                        </button>
+                        <button type="button" class="btn-action btn-outline" style="color:var(--gray-700);" onclick="window.clearAllPages()">
+                            🧹 すべてクリア
                         </button>
                     </div>
                 </div>
@@ -894,10 +1007,15 @@
     <div id="cropModal" class="modal-backdrop hidden">
         <div class="modal-card">
             <div class="modal-header">
-                <span>📐 書類の4隅に丸を合わせてください（台形スキャン補正）</span>
-                <button type="button" class="btn-action btn-outline" style="padding:4px 10px; font-size:0.75rem;" onclick="window.skipCropAndUseFull()">
-                    ✕ 補正せず全体を使う
-                </button>
+                <span>📐 書類の4隅を合わせてください</span>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    <button type="button" class="btn-action btn-outline" style="padding:4px 9px; font-size:0.74rem;" onclick="window.skipCropAndUseFull()">
+                        そのまま使う
+                    </button>
+                    <button type="button" class="btn-action btn-outline" style="padding:4px 9px; font-size:0.74rem; color:var(--red-600); border-color:#fecaca;" onclick="window.cancelActiveCrop()">
+                        🗑️ 取り消す
+                    </button>
+                </div>
             </div>
             <div class="modal-body" id="cropModalBody">
                 <canvas id="cropCanvas"></canvas>
@@ -929,9 +1047,14 @@
                         </button>
                     </div>
                 </div>
-                <button type="button" class="btn-action modal-footer-confirm" onclick="window.executePerspectiveCrop()">
-                    ✅ 台形補正して墨消しへ進む
-                </button>
+                <div class="modal-footer-actions">
+                    <button type="button" id="modalSendToPcBtn" class="btn-action modal-footer-send-pc hidden" onclick="window.executePerspectiveCropAndSendToPc()">
+                        💻 パソコンへ送る
+                    </button>
+                    <button type="button" id="modalConfirmLocalBtn" class="btn-action modal-footer-confirm" style="flex:1;" onclick="window.executePerspectiveCrop()">
+                        ✅ 台形補正して墨消しへ進む
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -2134,6 +2257,40 @@
         // =========================================================================
         // 6. 台形補正（射影変換：インバースマッピング＋バイリニア補間）＆画質フィルタ
         // =========================================================================
+        window.cancelActiveCrop = function() {
+            if (!activeCropItem) {
+                cropModal.classList.add('hidden');
+                return;
+            }
+            const wasExisting = activeCropItem.pageIndexToUpdate >= 0;
+            activeCropItem = null;
+            draggingCornerIdx = -1;
+            draggingEdgeIdx = -1;
+            cropLoupe.classList.add('hidden');
+            showToast(wasExisting ? '再補正をキャンセルしました' : '取り込んだ写真を取り消しました');
+            openNextInCropQueue();
+        };
+
+        window.deleteCurrentPage = function() {
+            if (pages.length === 0) return;
+            deletePageAt(currentPageIndex);
+        };
+
+        window.clearAllPages = function() {
+            if (pages.length === 0) return;
+            if (!confirm(`取り込んだ ${pages.length} 枚の写真をすべて取り消して最初に戻りますか？`)) return;
+            pages = [];
+            currentPageIndex = 0;
+            selectedRectIndex = -1;
+            pendingCropQueue = [];
+            activeCropItem = null;
+            if (isFullscreenEditor) {
+                window.toggleFullscreenEditor();
+            }
+            renderWorkspace();
+            showToast('取り込んだ写真をすべてクリアしました');
+        };
+
         window.skipCropAndUseFull = function() {
             if (!activeCropItem) return;
             const raw = activeCropItem.rawCanvas;
@@ -3162,6 +3319,9 @@
             const cloneWork = cloneDoc.querySelector('#workspaceSection');
             const cloneEditor = cloneDoc.querySelector('#editorCard');
             const cloneModal = cloneDoc.querySelector('#cropModal');
+            const cloneCamModal = cloneDoc.querySelector('#cameraModal');
+            const cloneSyncHost = cloneDoc.querySelector('#syncHostPanel');
+            const cloneSyncClient = cloneDoc.querySelector('#syncClientBanner');
             const cloneToast = cloneDoc.querySelector('#toastBox');
             const cloneThumbList = cloneDoc.querySelector('#thumbList');
             const cloneMainCanvas = cloneDoc.querySelector('#mainCanvas');
@@ -3169,6 +3329,9 @@
             if (cloneWork) cloneWork.classList.add('hidden');
             if (cloneEditor) cloneEditor.classList.remove('fullscreen-mode');
             if (cloneModal) cloneModal.classList.add('hidden');
+            if (cloneCamModal) cloneCamModal.classList.add('hidden');
+            if (cloneSyncHost) cloneSyncHost.classList.add('hidden');
+            if (cloneSyncClient) cloneSyncClient.classList.add('hidden');
             if (cloneToast) cloneToast.classList.add('hidden');
             if (cloneThumbList) cloneThumbList.innerHTML = '';
             if (cloneMainCanvas) {
@@ -3189,6 +3352,172 @@
             setTimeout(() => URL.revokeObjectURL(url), 2000);
             showToast('アプリ本体（完全オフラインHTML）を保存しました！');
         };
+
+        // =========================================================================
+        // 11. スマホ⇔PC 同一Wi-Fi直接連携（案A：PCへ送信 / 案B：スマホでそのまま編集）
+        // =========================================================================
+        let syncClientToken = null;
+        let syncHostPollTimer = null;
+        let syncReceivedCount = 0;
+
+        async function uploadCanvasToPc(canvas, filterName) {
+            if (!syncClientToken) return false;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            const res = await fetch('/api/sync/upload?token=' + encodeURIComponent(syncClientToken), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dataUrl, filter: filterName || 'orig' })
+            });
+            if (!res.ok) {
+                let errMsg = '送信に失敗しました';
+                try {
+                    const j = await res.json();
+                    if (j && j.error) errMsg = j.error;
+                } catch (e) {}
+                throw new Error(errMsg);
+            }
+            return true;
+        }
+
+        window.executePerspectiveCropAndSendToPc = async function() {
+            if (!activeCropItem || !syncClientToken) return;
+            const sendBtn = document.getElementById('modalSendToPcBtn');
+            const origText = sendBtn ? sendBtn.textContent : '';
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.textContent = '📤 パソコンへ送信中...';
+            }
+            try {
+                const raw = activeCropItem.rawCanvas;
+                const sortedCorners = sortCornersClockwise(activeCropCorners);
+                const warpedImageData = warpPerspectiveBilinear(raw, sortedCorners);
+                const tempPage = {
+                    warpedImageData: warpedImageData,
+                    displayCanvas: document.createElement('canvas'),
+                    filter: modalDefaultFilter,
+                    rects: [],
+                    thumbUrl: ''
+                };
+                rebuildPageDisplayCanvas(tempPage);
+                await uploadCanvasToPc(tempPage.displayCanvas, modalDefaultFilter);
+                showToast('✅ パソコンに送りました！パソコン画面でそのまま編集できます');
+                activeCropItem = null;
+                if (pendingCropQueue.length > 0) {
+                    openNextInCropQueue();
+                } else {
+                    cropModal.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('パソコンへの送信に失敗しました：' + (err.message || err));
+            } finally {
+                if (sendBtn) {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = origText;
+                }
+            }
+        };
+
+        window.sendCurrentPageToPc = async function() {
+            if (!syncClientToken || pages.length === 0) return;
+            const page = pages[currentPageIndex];
+            const btn = document.getElementById('sendCurrentPageToPcBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await uploadCanvasToPc(page.displayCanvas, page.filter);
+                showToast('✅ 表示中のページをパソコンへ送りました！');
+            } catch (err) {
+                alert('パソコンへの送信に失敗しました：' + (err.message || err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        function loadDataUrlToCanvas(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.naturalWidth || img.width;
+                    c.height = img.naturalHeight || img.height;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(img, 0, 0);
+                    resolve(c);
+                };
+                img.onerror = reject;
+                img.src = dataUrl;
+            });
+        }
+
+        async function pollIncomingFromPhone() {
+            try {
+                const res = await fetch('/api/sync/poll', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && Array.isArray(data.items) && data.items.length > 0) {
+                    for (const item of data.items) {
+                        const c = await loadDataUrlToCanvas(item.dataUrl);
+                        addRawCanvasAsNewPage(c, 'orig', false);
+                        syncReceivedCount++;
+                    }
+                    renderWorkspace();
+                    const statusEl = document.getElementById('syncHostStatus');
+                    if (statusEl) {
+                        statusEl.textContent = `✅ スマホから受信済み（合計 ${syncReceivedCount} 枚）・引き続き待機中`;
+                    }
+                    showToast(`📱 スマホから ${data.items.length} 枚の書類が届きました！そのまま黒塗りできます`);
+                }
+            } catch (err) {
+                // サーバー停止時等は静かに無視
+            }
+        }
+
+        async function initLocalSyncMode() {
+            if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+            const params = new URLSearchParams(location.search);
+            const isSyncClient = params.get('sync') === '1' && params.get('token');
+
+            if (isSyncClient) {
+                syncClientToken = params.get('token');
+                const banner = document.getElementById('syncClientBanner');
+                const sendPcBtn = document.getElementById('modalSendToPcBtn');
+                const localBtn = document.getElementById('modalConfirmLocalBtn');
+                const pageSendBtn = document.getElementById('sendCurrentPageToPcBtn');
+                if (banner) banner.classList.remove('hidden');
+                if (sendPcBtn) sendPcBtn.classList.remove('hidden');
+                if (localBtn) localBtn.textContent = '📱 スマホで墨消し';
+                if (pageSendBtn) pageSendBtn.classList.remove('hidden');
+                return;
+            }
+
+            // PC側（localhost）：ローカル連携サーバーが起動しているか自動確認
+            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                try {
+                    const res = await fetch('/api/sync/info', { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const info = await res.json();
+                    if (info && info.enabled) {
+                        const panel = document.getElementById('syncHostPanel');
+                        const qrImg = document.getElementById('syncHostQrImg');
+                        const urlText = document.getElementById('syncLanUrlText');
+                        const httpsHint = document.getElementById('syncHttpsHint');
+                        if (qrImg) qrImg.src = '/api/sync/qr.svg?t=' + Date.now();
+                        if (urlText) urlText.textContent = info.lanUrl;
+                        if (httpsHint && info.httpsEnabled) httpsHint.classList.remove('hidden');
+                        if (panel) panel.classList.remove('hidden');
+                        if (!syncHostPollTimer) {
+                            syncHostPollTimer = setInterval(pollIncomingFromPhone, 1500);
+                        }
+                    }
+                } catch (err) {
+                    // 通常Web公開やプレビュー時は何もしない
+                }
+            }
+        }
+
+        initLocalSyncMode();
     </script>
 </body>
 </html>
