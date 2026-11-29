@@ -180,6 +180,61 @@
             color: var(--gray-700);
         }
 
+        /* PCホームページ版用：スマホで開くQRコード案内カード（スマホ画面では非表示） */
+        .public-qr-card {
+            background: #ffffff;
+            border: 2px solid var(--emerald-200);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.06);
+        }
+        .public-qr-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .public-qr-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--emerald-800);
+            margin: 0 0 4px 0;
+        }
+        .public-qr-desc {
+            font-size: 0.78rem;
+            color: var(--gray-600);
+            line-height: 1.55;
+            margin: 0;
+        }
+        .public-qr-box {
+            flex-shrink: 0;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid var(--emerald-200);
+            border-radius: 10px;
+            padding: 6px;
+        }
+        .public-qr-box img {
+            width: 92px;
+            height: 92px;
+            display: block;
+            image-rendering: pixelated;
+        }
+        .public-qr-caption {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--emerald-700);
+            margin-top: 3px;
+        }
+        @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+            .public-qr-card {
+                display: none !important;
+            }
+        }
+
         /* メインコンテナ */
         .main-container {
             max-width: 960px;
@@ -1054,6 +1109,20 @@
             <div id="dropZone" class="drop-zone">
                 💻 パソコンの方はここに画像・PDFをドラッグ＆ドロップ（または <strong>Ctrl + V</strong> で貼り付け）もOK。<br>
                 💾 <strong>ネット未接続のパソコンやUSBメモリー内の写真</strong>もそのまま取り込み・保存先指定できます。
+            </div>
+        </section>
+
+        <!-- 📱 PC画面用：スマホで開くQRコード（スマホ端末・Wi-Fi連携起動時は自動非表示） -->
+        <section id="publicQrCard" class="public-qr-card">
+            <div class="public-qr-info">
+                <div class="public-qr-title">📱 スマホで個人情報隠すくんを開く（QRコード）</div>
+                <p class="public-qr-desc">
+                    パソコンでこの画面を開き、右のQRコードをスマホのカメラで読み取ると、そのままスマホ画面で個人情報隠すくんを起動して撮影・墨消し・PDF保存ができます。
+                </p>
+            </div>
+            <div class="public-qr-box">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAHgAQMAAABHGizWAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACyElEQVR4nO3csXHrMAyAYfpcpMwIHkWj0aNlFI/g0oXOiAmAICVLyrtX0j+axDQ/psIRBKWkRBDEQCEtnq+Pk/2qX+U5fZcPjzLtsZwrYPDY+FFTJAf+KR8vctXhkw18yS3JXOdOYDD4CF8KuBX8LT8nW+1cxuaGLSU9R+9g8Kfhkj81q86vabnsVZPNAIPB/4G3olWAYPAHYY9VVtXwIi4Z9gCDwQe4RVSAr6/OJUdLBl59QI9GXYDB4D28iOjaWY7qvvZ8uX50N8DggXCtACX621rraUlYaj2NSXSgZtQdDAYf4TKqXbtrpKTPzbFkPVeJdSDauQoMHhQvqrPX6FOPRhJxtayyFbyqi7MSGAzewFbaneu0ekk01+vU3FWAO208MHg8bCvMVsndo/F2jiLuVLcpEbtktTY4GAzewzYaD+tMkXw1JZe3RhpgMPhv7LmWSgXocZFa8OlWqLudb3StAgSDR8UPm5bKrhQttlVJWCMqwAQGg3exrVBwfnYDJfSZuHSqfT3PXF1yda4Cg4fD/UsH/vSOWJplv07V1Q7622AweI39nJP9mTg9H82xg3UzLFH7LQ0MHhTrgESLoDXe9LG21t8uYSeo5V0sGAxe426F/sUGXW2zApSuUASDwRtYSvLVA1Mr+PwaSWPZ38726BwYPDb2rUnjbhc/k72bkLqsStHwligUwWDwHvbku6aUYlcqURsOb+cqAYM/AHvkdWmnWZWfbcn+b4DB4D28iNbf1oaDT48XTHWGtvHA4MGxtOjyx85KUcT5CUre3k0Ag8EbuN+rlgVfjrkanpIaYDD4EF/sq+z/JaS9Ytc/6RNXR1sNBzB4dBzPJFy84S26mv5IqXbiRMBg8L/iU52mo31/W8vA+/KBVDB4XOxRRzWr/L+1tYF28bN8sQEMBr/hFn1K+nVqXwHeUnWtAgSDwe+YIIhB4hcpzL8P0IJsmAAAAABJRU5ErkJggg==" alt="スマホで開くQRコード">
+                <div class="public-qr-caption">スマホカメラで読取</div>
             </div>
         </section>
 
@@ -3694,6 +3763,7 @@
             const cloneCamModal = cloneDoc.querySelector('#cameraModal');
             const cloneSyncHost = cloneDoc.querySelector('#syncHostPanel');
             const cloneSyncClient = cloneDoc.querySelector('#syncClientBanner');
+            const clonePublicQr = cloneDoc.querySelector('#publicQrCard');
             const cloneToast = cloneDoc.querySelector('#toastBox');
             const cloneTourOverlay = cloneDoc.querySelector('#tourOverlay');
             const cloneTourCard = cloneDoc.querySelector('#tourCard');
@@ -3707,6 +3777,7 @@
             if (cloneCamModal) cloneCamModal.classList.add('hidden');
             if (cloneSyncHost) cloneSyncHost.classList.add('hidden');
             if (cloneSyncClient) cloneSyncClient.classList.add('hidden');
+            if (clonePublicQr) clonePublicQr.classList.remove('hidden');
             if (cloneToast) cloneToast.classList.add('hidden');
             if (cloneTourOverlay) cloneTourOverlay.classList.add('hidden');
             if (cloneTourCard) cloneTourCard.classList.add('hidden');
@@ -3864,10 +3935,12 @@
                 const sendPcBtn = document.getElementById('modalSendToPcBtn');
                 const localBtn = document.getElementById('modalConfirmLocalBtn');
                 const pageSendBtn = document.getElementById('sendCurrentPageToPcBtn');
+                const publicQr = document.getElementById('publicQrCard');
                 if (banner) banner.classList.remove('hidden');
                 if (sendPcBtn) sendPcBtn.classList.remove('hidden');
                 if (localBtn) localBtn.textContent = '📱 スマホで墨消し';
                 if (pageSendBtn) pageSendBtn.classList.remove('hidden');
+                if (publicQr) publicQr.classList.add('hidden');
                 return;
             }
 
@@ -3882,10 +3955,12 @@
                         const qrImg = document.getElementById('syncHostQrImg');
                         const urlText = document.getElementById('syncLanUrlText');
                         const httpsHint = document.getElementById('syncHttpsHint');
+                        const publicQr = document.getElementById('publicQrCard');
                         if (qrImg) qrImg.src = '/api/sync/qr.svg?t=' + Date.now();
                         if (urlText) urlText.textContent = info.lanUrl;
                         if (httpsHint && info.httpsEnabled) httpsHint.classList.remove('hidden');
                         if (panel) panel.classList.remove('hidden');
+                        if (publicQr) publicQr.classList.add('hidden');
                         if (!syncHostPollTimer) {
                             syncHostPollTimer = setInterval(pollIncomingFromPhone, 1500);
                         }

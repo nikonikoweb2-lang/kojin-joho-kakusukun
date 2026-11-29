@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakusukun-offline-v2.7';
+const CACHE_NAME = 'kakusukun-offline-v2.8';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './favicon.png'
+  './favicon.png',
+  './qr-public.png'
 ];
 
 self.addEventListener('install', (event) => {
