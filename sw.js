@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakusukun-offline-v2.10';
+const CACHE_NAME = 'kakusukun-offline-v2.11';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,9 @@ const ASSETS = [
   './icon-512.png',
   './apple-touch-icon.png',
   './favicon.png',
-  './qr-public.png'
+  './qr-public.png',
+  './lib/pdf.min.js',
+  './lib/pdf.worker.min.js'
 ];
 
 self.addEventListener('install', (event) => {

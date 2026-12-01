@@ -11,6 +11,8 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <!-- ローカル同梱 PDF.js（外部通信ゼロ・文字PDF＆スキャンPDF両対応） -->
+    <script src="./lib/pdf.min.js"></script>
     <style>
         :root {
             --emerald-50: #ecfdf5;
@@ -603,6 +605,9 @@
         #mainCanvas.mode-pan {
             touch-action: pan-x pan-y pinch-zoom;
             cursor: grab;
+        }
+        #mainCanvas.mode-pan.grabbing {
+            cursor: grabbing;
         }
 
         /* 全画面編集モード */
@@ -1361,19 +1366,9 @@
                     </div>
                 </div>
 
-                <!-- 中段ツールバー：墨消し操作モード・塗りの色（黒/白）・選択削除・1つ戻す・ズーム -->
+                <!-- 中段ツールバー：塗りの色（黒/白）・画面を動かす切替・選択削除・1つ戻す・ズーム -->
                 <div id="editorToolbarBox" class="toolbar-box">
-                    <!-- 操作モード（塗る・編集 vs 画面を動かす） -->
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-                        <div class="seg-group">
-                            <button type="button" id="modeDrawBtn" class="btn-seg active-emerald" onclick="window.setTouchMode('draw')">
-                                🖊️ 塗る・サイズ変更
-                            </button>
-                            <button type="button" id="modePanBtn" class="btn-seg" onclick="window.setTouchMode('pan')">
-                                ✋ 画面を動かす
-                            </button>
-                        </div>
-
                         <!-- 黒塗り / 白塗り 切替 -->
                         <div class="seg-group">
                             <button type="button" id="colorBlackBtn" class="btn-seg active-dark" onclick="window.setMaskColor('#000000')">
@@ -1383,6 +1378,11 @@
                                 ⬜ 白塗り
                             </button>
                         </div>
+
+                        <!-- 画面を動かす（ON/OFFトグル：通常はそのまま塗れる） -->
+                        <button type="button" id="modePanBtn" class="btn-action btn-outline" onclick="window.togglePanMode()">
+                            ✋ 画面を動かす
+                        </button>
                     </div>
 
                     <!-- 削除・戻る・ズーム -->
@@ -1467,7 +1467,20 @@
 
                     <div id="saveResultNotice" class="save-result-notice hidden"></div>
 
-                    <p style="font-size:0.72rem; color:var(--gray-500); text-align:center; margin:8px 0 0 0;">
+                    <!-- 📓 NotebookLM（Geminiノートブック）直接リンク -->
+                    <div id="notebookLmCard" style="margin-top:12px; padding:12px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:12px; text-align:center;">
+                        <div style="font-size:0.84rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">
+                            ✨ 黒塗りPDFを保存したら、そのままAIで整理・要約できます
+                        </div>
+                        <a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" class="btn-action" style="background:#2563eb; color:#ffffff; text-decoration:none; width:100%; max-width:380px; padding:11px 16px; font-size:0.95rem; box-shadow:0 3px 8px rgba(37,99,235,0.28);">
+                            <span>📓</span> NotebookLM（Geminiノートブック）を開く ↗
+                        </a>
+                        <div style="font-size:0.78rem; color:#475569; margin-top:6px;">
+                            ※アップロード前に、保存したPDFに黒塗りの漏れがないか必ず目で確認してください。
+                        </div>
+                    </div>
+
+                    <p style="font-size:0.78rem; color:var(--gray-600); text-align:center; margin:10px 0 0 0;">
                         ※パソコンでは「名前を付けて保存」画面が開き、USBメモリーや新規フォルダーを自由に選んで保存できます。スマホでは共有メニューから「ファイルに保存」等を選べます。<br>
                         ※墨消しをした場合、元の文字は下層に一切残らず1枚の画像に完全焼き付けされます。
                     </p>
@@ -1980,14 +1993,24 @@
                 const nameLower = (file.name || '').toLowerCase();
                 const isPdf = file.type === 'application/pdf' || nameLower.endsWith('.pdf');
                 if (isPdf) {
-                    const extractedCanvases = await extractJpegImagesFromPdfOffline(file);
-                    if (extractedCanvases.length === 0) {
-                        alert('このPDFからスキャン画像を抽出できませんでした。画像ファイル（JPG/PNG）またはカメラ撮影をご利用ください。');
+                    let renderedCanvases = [];
+                    if (typeof window.pdfjsLib !== 'undefined') {
+                        try {
+                            renderedCanvases = await renderPdfPagesWithPdfJs(file);
+                        } catch (pdfErr) {
+                            console.warn('PDF.js 読み込み失敗（オフラインJPEG抽出へフォールバック）:', pdfErr);
+                        }
+                    }
+                    if (renderedCanvases.length === 0) {
+                        renderedCanvases = await extractJpegImagesFromPdfOffline(file);
+                    }
+                    if (renderedCanvases.length === 0) {
+                        alert('このPDFを読み込めませんでした。\n文字でできたPDFを開くには、同じフォルダーに「lib」フォルダーがある状態で開くか、JPG/PNG画像・カメラ撮影・画面コピー貼り付け（Ctrl+V）をご利用ください。');
                     } else {
-                        for (const rawCanvas of extractedCanvases) {
+                        for (const rawCanvas of renderedCanvases) {
                             addRawCanvasAsNewPage(rawCanvas, 'orig', false);
                         }
-                        showToast(`PDFから ${extractedCanvases.length} ページを取り込みました`);
+                        showToast(`✅ PDFから ${renderedCanvases.length} ページを取り込みました！`);
                     }
                 } else if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp|gif)$/i.test(nameLower)) {
                     try {
@@ -2042,6 +2065,56 @@
                 reader.onerror = reject;
                 reader.readAsDataURL(file);
             });
+        }
+
+        // ローカル同梱 PDF.js による高解像度レンダリング（文字PDF・スキャンPDF両対応／外部送信ゼロ）
+        async function renderPdfPagesWithPdfJs(file) {
+            if (typeof window.pdfjsLib === 'undefined') return [];
+            const isFileProto = location.protocol === 'file:';
+            if (!isFileProto && window.pdfjsLib.GlobalWorkerOptions) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.js';
+            }
+            const arrayBuffer = await file.arrayBuffer();
+            const loadingParams = {
+                data: new Uint8Array(arrayBuffer),
+                cMapUrl: './lib/cmaps/',
+                cMapPacked: true,
+                disableWorker: isFileProto
+            };
+            let pdfDoc;
+            try {
+                pdfDoc = await window.pdfjsLib.getDocument(loadingParams).promise;
+            } catch (err) {
+                // Worker失敗時はメインスレッドで再試行
+                pdfDoc = await window.pdfjsLib.getDocument({
+                    data: new Uint8Array(arrayBuffer),
+                    cMapUrl: './lib/cmaps/',
+                    cMapPacked: true,
+                    disableWorker: true
+                }).promise;
+            }
+
+            const total = pdfDoc.numPages;
+            const canvases = [];
+            for (let pageNum = 1; pageNum <= total; pageNum++) {
+                showToast(`📄 PDFを読み込んでいます（${pageNum} / ${total} ページ）...`);
+                const page = await pdfDoc.getPage(pageNum);
+                const baseVp = page.getViewport({ scale: 1.0 });
+                // 長辺を最大2200px以内に収めつつ高精細（最大scale 2.2）で描画
+                const targetScale = Math.min(2.2, MAX_SOURCE_DIMENSION / Math.max(baseVp.width, baseVp.height, 1));
+                const vp = page.getViewport({ scale: Math.max(1.0, targetScale) });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(vp.width);
+                canvas.height = Math.round(vp.height);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                canvases.push(canvas);
+            }
+            return canvases;
         }
 
         // 完全オフライン用：スキャンPDFや本アプリ出力PDF内の埋め込みJPEGストリームを抽出
@@ -3455,24 +3528,70 @@
         }
 
         // =========================================================================
-        // 8. 墨消しキャンバスのタッチ・マウス操作（新規配置・選択・移動・4隅リサイズ・削除）
+        // 8. 墨消しキャンバスのタッチ・マウス操作（新規配置・選択・移動・4隅リサイズ・削除・パン移動）
         // =========================================================================
+        let isMousePanning = false;
+        let mousePanStart = { x: 0, y: 0, scrollLeft: 0, scrollTop: 0 };
+
         window.setTouchMode = function(mode) {
             touchMode = mode;
             pointerAction = null;
             tempNewRect = null;
+            isMousePanning = false;
+            mainCanvas.classList.remove('grabbing');
+            const panBtn = document.getElementById('modePanBtn');
             if (mode === 'draw') {
                 mainCanvas.classList.remove('mode-pan');
                 mainCanvas.classList.add('mode-draw');
-                document.getElementById('modeDrawBtn').className = 'btn-seg active-emerald';
-                document.getElementById('modePanBtn').className = 'btn-seg';
+                if (panBtn) {
+                    panBtn.className = 'btn-action btn-outline';
+                    panBtn.textContent = '✋ 画面を動かす';
+                }
             } else {
                 mainCanvas.classList.remove('mode-draw');
                 mainCanvas.classList.add('mode-pan');
-                document.getElementById('modePanBtn').className = 'btn-seg active-indigo';
-                document.getElementById('modeDrawBtn').className = 'btn-seg';
+                if (panBtn) {
+                    panBtn.className = 'btn-action btn-indigo';
+                    panBtn.textContent = '✋ 移動中（押すと塗るに戻る）';
+                }
             }
         };
+
+        window.togglePanMode = function() {
+            if (touchMode === 'pan') {
+                window.setTouchMode('draw');
+                showToast('🖊️ 塗るモードに戻りました（なぞって黒塗りできます）');
+            } else {
+                window.setTouchMode('pan');
+                showToast('✋ 画面を動かすモードON（ドラッグで上下左右に動かせます）');
+            }
+        };
+
+        // PCマウスドラッグによる画面スクロール（画面を動かすモードON時）
+        mainCanvas.addEventListener('mousedown', (e) => {
+            if (touchMode !== 'pan') return;
+            e.preventDefault();
+            isMousePanning = true;
+            mainCanvas.classList.add('grabbing');
+            mousePanStart = {
+                x: e.clientX,
+                y: e.clientY,
+                scrollLeft: canvasContainer.scrollLeft,
+                scrollTop: canvasContainer.scrollTop
+            };
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isMousePanning) return;
+            const dx = e.clientX - mousePanStart.x;
+            const dy = e.clientY - mousePanStart.y;
+            canvasContainer.scrollLeft = mousePanStart.scrollLeft - dx;
+            canvasContainer.scrollTop = mousePanStart.scrollTop - dy;
+        });
+        window.addEventListener('mouseup', () => {
+            if (!isMousePanning) return;
+            isMousePanning = false;
+            mainCanvas.classList.remove('grabbing');
+        });
 
         window.setMaskColor = function(color) {
             currentMaskColor = color;
@@ -4518,8 +4637,8 @@
             {
                 targetId: 'editorToolbarBox',
                 needsWorkspace: true,
-                title: '④ 黒塗りツール（塗る／動かす・黒白・拡大）',
-                body: '通常は「🖊️ 塗る・サイズ変更」でなぞって塗りつぶします。画面を動かしたいときは「✋ 画面を動かす」へ切替。黒塗り／白塗りの切替、「🗑️ 選んだ枠を消す」「↩️ 1つ戻す」、拡大（➕／➖）が使えます。'
+                title: '④ 黒塗りツール（黒白・画面を動かす・拡大）',
+                body: 'そのままなぞって黒塗り・白塗りや枠のサイズ変更ができます。拡大した書類を動かしたいときは「✋ 画面を動かす」を押してドラッグ（もう一度押すと塗るに戻ります）。「🗑️ 選んだ枠を消す」「↩️ 1つ戻す」、拡大（➕／➖）も使えます。'
             },
             {
                 targetId: 'canvasContainer',
@@ -4534,15 +4653,21 @@
                 body: '「📂 書類名を選ぶ」から18種類の書類名を選べ、当日の日付が自動で入ります。パソコンでは保存先フォルダーやUSBメモリーを指定でき、スマホでは共有メニューから「ファイルに保存」等を選べます。'
             },
             {
+                targetId: 'notebookLmCard',
+                needsWorkspace: true,
+                title: '⑦ NotebookLM（Geminiノートブック）でAI活用へ',
+                body: '黒塗りPDFを保存したら、このボタンからそのままNotebookLM（Geminiノートブック）を開いて書類の整理・要約へ進めます。※アップロード前に、保存したPDFに黒塗りの漏れがないか必ず目で確認してください。'
+            },
+            {
                 targetId: 'manualPdfBtn',
                 needsWorkspace: false,
-                title: '⑦ 図解マニュアル（PDF）をいつでも閲覧',
-                body: '詳しい操作手順やスマホ⇔パソコン連携の方法、QRコードの使い分けをまとめた図解マニュアル（PDF）を、ここからいつでも開いて確認・印刷できます。'
+                title: '⑧ 図解マニュアル（PDF）をいつでも閲覧',
+                body: '詳しい操作手順やスマホ⇔パソコン連携の方法、QRコードの使い分け、赤い警告が出たときの対処法をまとめた図解マニュアル（PDF）を、ここからいつでも開いて確認・印刷できます。'
             },
             {
                 targetId: 'saveAppBtn',
                 needsWorkspace: false,
-                title: '⑧ パソコン・USB用に保存（ネット未接続PCでも動作）',
+                title: '⑨ パソコン・USB用に保存（ネット未接続PCでも動作）',
                 body: 'このボタンを押すとアプリ本体を1つのHTMLファイルとして保存できます。USBメモリー等でネット未接続のパソコンに持ち込めば、完全オフラインのまま安全に利用できます。'
             }
         ];
