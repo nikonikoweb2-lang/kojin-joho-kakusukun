@@ -103,30 +103,32 @@
             background: #ffffff;
         }
         .brand-title {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             font-weight: 800;
             margin: 0;
             letter-spacing: 0.02em;
         }
         .brand-sub {
-            font-size: 0.72rem;
+            font-size: 0.82rem;
             color: var(--emerald-100);
-            margin: 2px 0 0 0;
+            margin: 3px 0 0 0;
+            line-height: 1.45;
         }
         .header-actions {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
         .btn-header {
-            padding: 7px 11px;
-            border-radius: 8px;
-            font-size: 0.76rem;
-            font-weight: 700;
+            padding: 9px 13px;
+            min-height: 40px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.15);
             text-decoration: none;
         }
@@ -180,57 +182,126 @@
             color: var(--gray-700);
         }
 
-        /* PCホームページ版用：スマホで開くQRコード案内カード（スマホ画面では非表示） */
-        .public-qr-card {
+        /* 現在の動作モード表示バー（50〜70代にもひと目で状態が分かる） */
+        .mode-status-bar {
+            background: #ecfdf5;
+            border: 1.5px solid var(--emerald-200);
+            color: var(--emerald-800);
+            border-radius: 12px;
+            padding: 9px 14px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            line-height: 1.45;
+        }
+        .mode-status-bar.offline-pc {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            color: #075985;
+        }
+
+        /* PCホームページ版用：スマホ単独起動QRの案内バー（誤解防止のためボタン押下時のみQRを表示） */
+        .public-qr-launcher {
             background: #ffffff;
             border: 2px solid var(--emerald-200);
             border-radius: 14px;
             padding: 12px 16px;
             margin-bottom: 12px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             box-shadow: 0 2px 8px rgba(5, 150, 105, 0.06);
         }
-        .public-qr-info {
-            flex: 1;
-            min-width: 0;
+        .public-qr-launcher-text {
+            flex: 1 1 260px;
+            font-size: 0.88rem;
+            color: var(--gray-700);
+            line-height: 1.5;
         }
-        .public-qr-title {
-            font-size: 0.92rem;
-            font-weight: 800;
+        .public-qr-launcher-text strong {
             color: var(--emerald-800);
-            margin: 0 0 4px 0;
+            font-size: 0.94rem;
         }
-        .public-qr-desc {
-            font-size: 0.78rem;
-            color: var(--gray-600);
-            line-height: 1.55;
-            margin: 0;
-        }
-        .public-qr-box {
-            flex-shrink: 0;
-            text-align: center;
-            background: #ffffff;
-            border: 1px solid var(--emerald-200);
+        .btn-qr-open {
+            background: var(--emerald-600);
+            color: #ffffff;
+            padding: 10px 16px;
+            min-height: 44px;
             border-radius: 10px;
-            padding: 6px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
         }
-        .public-qr-box img {
-            width: 92px;
-            height: 92px;
-            display: block;
-            image-rendering: pixelated;
+        .btn-qr-open:hover {
+            background: var(--emerald-700);
         }
-        .public-qr-caption {
-            font-size: 0.66rem;
-            font-weight: 700;
-            color: var(--emerald-700);
-            margin-top: 3px;
+
+        /* スマホ公開版用：ホーム画面追加のやさしい案内バー */
+        .home-install-bar {
+            background: #fffbeb;
+            border: 2px solid #fde047;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.86rem;
+            color: #78350f;
+            line-height: 1.45;
+        }
+        .btn-home-guide {
+            background: #f59e0b;
+            color: #ffffff;
+            padding: 8px 13px;
+            min-height: 40px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        /* 簡易案内モーダル（スマホ単独QR / ホーム画面追加手順） */
+        .info-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            border-radius: 16px;
+            overflow-y: auto;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+            color: var(--gray-800);
+        }
+        .info-modal-body {
+            padding: 16px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+        .qr-warn-box {
+            background: #fef2f2;
+            border: 2px solid #fca5a5;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.5;
         }
         @media (max-width: 768px), (hover: none) and (pointer: coarse) {
-            .public-qr-card {
+            .public-qr-launcher,
+            .pc-only-inline {
                 display: none !important;
             }
         }
@@ -258,7 +329,8 @@
             margin-top: 10px;
         }
         .btn-entry {
-            padding: 16px 12px;
+            padding: 18px 14px;
+            min-height: 112px;
             border-radius: 14px;
             color: #ffffff;
             font-weight: 800;
@@ -270,16 +342,17 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
         .btn-entry .icon {
-            font-size: 2rem;
+            font-size: 2.2rem;
             line-height: 1;
         }
         .btn-entry .label {
-            font-size: 1rem;
+            font-size: 1.08rem;
         }
         .btn-entry .sub {
-            font-size: 0.74rem;
-            font-weight: 500;
-            opacity: 0.92;
+            font-size: 0.86rem;
+            font-weight: 600;
+            opacity: 0.96;
+            line-height: 1.4;
         }
         .bg-emerald { background-color: var(--emerald-600); }
         .bg-emerald:hover { background-color: var(--emerald-700); }
@@ -287,14 +360,15 @@
         .bg-teal:hover { background-color: #0f766e; }
 
         .drop-zone {
-            margin-top: 10px;
+            margin-top: 12px;
             border: 2px dashed var(--gray-300);
             border-radius: 12px;
-            padding: 10px;
+            padding: 12px;
             text-align: center;
             background-color: var(--gray-50);
-            color: var(--gray-500);
-            font-size: 0.78rem;
+            color: var(--gray-700);
+            font-size: 0.9rem;
+            line-height: 1.6;
         }
         .drop-zone.dragover {
             border-color: var(--emerald-500);
@@ -402,12 +476,13 @@
             gap: 3px;
         }
         .btn-seg {
-            padding: 6px 10px;
+            padding: 8px 12px;
+            min-height: 42px;
             border-radius: 7px;
-            font-size: 0.78rem;
+            font-size: 0.88rem;
             font-weight: 800;
             background: transparent;
-            color: var(--gray-600);
+            color: var(--gray-700);
         }
         .btn-seg.active-emerald {
             background: var(--emerald-600);
@@ -427,14 +502,15 @@
         }
 
         .btn-action {
-            padding: 7px 11px;
-            border-radius: 8px;
-            font-size: 0.78rem;
+            padding: 9px 13px;
+            min-height: 42px;
+            border-radius: 9px;
+            font-size: 0.88rem;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 5px;
         }
         .btn-amber { background: var(--amber-500); color: #ffffff; }
         .btn-red { background: var(--red-500); color: #ffffff; }
@@ -654,32 +730,47 @@
             display: block;
             margin: 0 auto;
         }
+        .sync-host-card.sync-disconnected {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
         .sync-status-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
             background: #ffffff;
-            border: 1px solid #93c5fd;
+            border: 1.5px solid #93c5fd;
             color: #1e40af;
-            font-size: 0.76rem;
+            font-size: 0.86rem;
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 6px 12px;
             border-radius: 999px;
-            margin-top: 6px;
+            margin-top: 8px;
+        }
+        .sync-status-pill.disconnected {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
         }
         .sync-client-banner {
             background: #1d4ed8;
             color: #ffffff;
-            padding: 8px 12px;
+            padding: 11px 14px;
             border-radius: 12px;
             margin-bottom: 10px;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 800;
+            line-height: 1.5;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+        }
+        .sync-client-banner.disconnected {
+            background: #dc2626;
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
         }
 
         /* 全画面スキャンカメラモーダル */
@@ -835,16 +926,17 @@
             cursor: pointer;
         }
         .save-result-notice {
-            margin-top: 10px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #eff6ff;
-            border: 1px solid #93c5fd;
-            color: #1e3a8a;
-            font-size: 0.8rem;
+            margin-top: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #065f46;
+            font-size: 0.94rem;
             font-weight: 700;
             text-align: left;
-            line-height: 1.5;
+            line-height: 1.6;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.14);
         }
         .save-btn-main {
             width: 100%;
@@ -883,20 +975,21 @@
         }
 
         @media (max-width: 640px) {
-            .brand-title { font-size: 0.96rem; }
-            .card { padding: 10px; }
-            .toolbar-box { padding: 6px 8px; gap: 6px; }
-            .btn-seg { padding: 6px 8px; font-size: 0.72rem; }
-            .btn-action { padding: 7px 9px; font-size: 0.74rem; }
+            .brand-title { font-size: 1rem; }
+            .brand-sub { font-size: 0.78rem; }
+            .card { padding: 12px; }
+            .toolbar-box { padding: 8px; gap: 8px; }
+            .btn-seg { padding: 8px 10px; min-height: 44px; font-size: 0.84rem; }
+            .btn-action { padding: 8px 11px; min-height: 44px; font-size: 0.84rem; }
             #canvasContainer { max-height: 62vh; }
             .modal-backdrop { padding: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
             .modal-card { border-radius: 12px; }
-            .modal-header { padding: 6px 10px; font-size: 0.8rem; }
+            .modal-header { padding: 8px 10px; font-size: 0.88rem; }
             .modal-body { padding: 6px; }
-            .modal-footer { padding: 6px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
-            .modal-footer .btn-action { padding: 5px 8px; font-size: 0.72rem; }
-            .modal-footer-confirm, .modal-footer-send-pc { padding: 10px 8px; font-size: 0.84rem; }
-            .btn-header { padding: 6px 9px; font-size: 0.72rem; }
+            .modal-footer { padding: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); gap: 6px; }
+            .modal-footer .btn-action { padding: 7px 10px; min-height: 40px; font-size: 0.8rem; }
+            .modal-footer-confirm, .modal-footer-send-pc { padding: 12px 10px; min-height: 46px; font-size: 0.92rem; }
+            .btn-header { padding: 8px 11px; min-height: 40px; font-size: 0.82rem; }
             .tour-card { width: calc(100vw - 20px); padding: 14px; }
         }
 
@@ -1053,29 +1146,62 @@
 
     <main class="main-container">
 
+        <!-- 🟢 現在の動作モード表示バー（単独モード／オフラインPCモード） -->
+        <div id="modeStatusBar" class="mode-status-bar hidden">
+            <span id="modeStatusText">🟢 単独モード（この端末の中だけで処理・外部送信なし）</span>
+        </div>
+
+        <!-- 📲 スマホ公開版用：ホーム画面に追加して1タップ起動する案内バー（連携時は非表示） -->
+        <div id="homeInstallLauncher" class="home-install-bar hidden">
+            <span>📲 <strong>ホーム画面に追加</strong>すると、次から1タップで確実に開けます！</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-home-guide" onclick="window.openHomeInstallModal()">手順を見る</button>
+                <button type="button" class="btn-outline" style="padding:6px 10px; border-radius:8px; font-size:0.8rem; font-weight:700;" onclick="window.dismissHomeInstallBar()">✕</button>
+            </div>
+        </div>
+
         <!-- 📱 スマホ連携中バナー（QRコードから開いたスマホ側のみ表示） -->
         <div id="syncClientBanner" class="sync-client-banner hidden">
-            <span>🔗 パソコン連携中（撮影後に「💻 パソコンへ送る」または「📱 スマホで墨消し」を選べます）</span>
+            <div>
+                <div>🔗 パソコン連携中（撮影後に「💻 パソコンへ送る」を押すと届きます）</div>
+                <div style="font-size:0.78rem; font-weight:600; opacity:0.95; margin-top:2px;">※この画面はホーム画面に追加せず、使うたびにパソコンのQRコードから開いてください。</div>
+            </div>
+        </div>
+
+        <!-- ⚠️ スマホ連携切れ警告バナー（サーバー停止・トークン不一致を検知したときに即表示） -->
+        <div id="syncClientDisconnectedBanner" class="sync-client-banner disconnected hidden">
+            <div>
+                <div>⚠️ パソコンとの連携が切れています！</div>
+                <div id="syncClientDisconnectedReason" style="font-size:0.82rem; font-weight:600; margin-top:3px;">パソコン画面の新しいQRコードを読み直してください（※このままスマホだけで黒塗り・保存することもできます）。</div>
+            </div>
+            <button type="button" class="btn-action" style="background:#ffffff; color:#b91c1c; min-height:38px;" onclick="window.checkSyncClientConnection(true)">🔄 再確認</button>
         </div>
 
         <!-- 💻 PC側：スマホからWi-Fi直接受信パネル（連携サーバー起動時のみ自動表示） -->
         <section id="syncHostPanel" class="sync-host-card hidden">
             <div class="sync-host-info">
-                <div style="font-weight:800; color:#1e3a8a; font-size:0.96rem; margin-bottom:4px;">
-                    📱 スマホで撮影 → このパソコンへ直接送る（Wi-Fi連携・外部送信ゼロ）
+                <div style="font-weight:800; color:#1e3a8a; font-size:1.02rem; margin-bottom:6px;">
+                    🔗 このパソコンへ写真を送る専用QR（今日の作業だけ有効）
                 </div>
-                <p style="margin:0; font-size:0.78rem; color:#334155; line-height:1.55;">
-                    <strong>① 先に</strong>同じWi-Fiのスマホで右のQRコードを読み取る → <strong>②</strong> スマホ画面で撮影＆自動スキャン → <strong>③</strong>「💻 パソコンへ送る」を押すと、<strong>外部サーバーを通らずにこのパソコン画面へ自動で届きます</strong>。<br>
-                    <span id="syncHttpsHint" class="hidden" style="color:#b45309; font-weight:700;">※初回にスマホで「プライバシーが保護されません」と出たら、「詳細設定」→「アクセスする（安全ではありません）」を1回押すと、アプリ内スキャンカメラが使えます。</span>
+                <p style="margin:0; font-size:0.88rem; color:#1e293b; line-height:1.6;">
+                    <strong>①</strong> 同じWi-Fiのスマホで右のQRコードを読み取る → <strong>②</strong> スマホで撮影 → <strong>③</strong>「💻 パソコンへ送る」を押すと、<strong>外部に送らずこのパソコン画面へ自動で届きます</strong>。<br>
+                    <span id="syncHttpsHint" class="hidden" style="color:#b45309; font-weight:700;">※初回にスマホで「プライバシーが保護されません」と出たら、「詳細設定」→「アクセスする」を1回押すとカメラが使えます。</span>
                 </p>
+                <div style="margin-top:8px; padding:7px 10px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:8px; color:#991b1b; font-size:0.82rem; font-weight:800; line-height:1.45;">
+                    ⚠️ このQRコードは「今日のパソコン送信用」です。スマホのホーム画面に追加しないでください（後日開かなくなります）。
+                </div>
                 <div class="sync-status-pill" id="syncHostStatus">🟢 スマホからの受信待機中…</div>
-                <div style="margin-top:6px; font-size:0.72rem; color:#475569; word-break:break-all;">
+                <div id="syncHostDisconnectGuide" class="hidden" style="margin-top:8px; padding:10px 12px; background:#fee2e2; border:2px solid #ef4444; border-radius:10px; color:#7f1d1d; font-size:0.88rem; font-weight:800; line-height:1.55;">
+                    🔴 パソコンの連携サーバーが止まっています（黒い画面を閉じたか、パソコンがスリープした可能性があります）。<br>
+                    もう一度フォルダー内の <strong>「個人情報隠すくん_スマホ連携起動.bat」</strong> をダブルクリックして開き直してください。
+                </div>
+                <div style="margin-top:6px; font-size:0.78rem; color:#475569; word-break:break-all;">
                     スマホ用URL：<code id="syncLanUrlText" style="background:#fff; padding:2px 6px; border-radius:4px; border:1px solid #cbd5e1;"></code>
                 </div>
             </div>
             <div class="sync-host-qr-wrap">
-                <img id="syncHostQrImg" src="" alt="スマホ連携用QRコード">
-                <div style="font-size:0.68rem; font-weight:700; color:#1e40af; margin-top:2px;">スマホカメラで読取</div>
+                <img id="syncHostQrImg" src="" alt="パソコン送信用QRコード">
+                <div style="font-size:0.78rem; font-weight:800; color:#1e40af; margin-top:4px;">パソコン送信用QR</div>
             </div>
         </section>
 
@@ -1083,8 +1209,8 @@
         <section id="uploadCard" class="card">
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
                 <div>
-                    <h2 style="margin:0; font-size:1.05rem; color:var(--emerald-800);">① 書類を撮影・または画像を追加（複数枚OK）</h2>
-                    <p style="margin:2px 0 0 0; font-size:0.76rem; color:var(--gray-500);">撮影した静止画の4隅を合わせて、斜めの書類もまっすぐくっきり補正できます</p>
+                    <h2 style="margin:0; font-size:1.12rem; color:var(--emerald-800);">① 書類を撮る・または写真を選ぶ（何枚でもOK）</h2>
+                    <p style="margin:4px 0 0 0; font-size:0.86rem; color:var(--gray-600);">斜めに撮った書類も、4つの角を自動で合わせてまっすぐきれいに補正します</p>
                 </div>
             </div>
 
@@ -1095,35 +1221,32 @@
             <div class="entry-grid">
                 <button type="button" class="btn-entry bg-emerald" onclick="window.openScanCamera()">
                     <span class="icon">📸</span>
-                    <span class="label">カメラで撮影してスキャン</span>
-                    <span class="sub">ガイド枠付きカメラで撮影 → 自動枠検出・台形補正へ</span>
+                    <span class="label">カメラで書類を撮る</span>
+                    <span class="sub">緑の枠に合わせて撮影 → 自動でまっすぐ補正</span>
                 </button>
 
                 <button type="button" class="btn-entry bg-teal" onclick="document.getElementById('fileInput').value=''; document.getElementById('fileInput').click();">
                     <span class="icon">🖼️</span>
-                    <span class="label">画像・写真を追加（複数可）</span>
-                    <span class="sub">端末内の画像（JPG/PNG）やスキャンPDFを選択</span>
+                    <span class="label">写真やPDFを選ぶ（複数OK）</span>
+                    <span class="sub">パソコンやスマホの中にある写真・書類を選択</span>
                 </button>
             </div>
 
             <div id="dropZone" class="drop-zone">
-                💻 パソコンの方はここに画像・PDFをドラッグ＆ドロップ（または <strong>Ctrl + V</strong> で貼り付け）もOK。<br>
-                💾 <strong>ネット未接続のパソコンやUSBメモリー内の写真</strong>もそのまま取り込み・保存先指定できます。
+                💻 パソコンの方は、ここに写真やPDFを入れても読み込めます（貼り付け <strong>Ctrl + V</strong> もOK）。<br>
+                💾 <strong>ネットのないパソコンやUSBメモリーの中の写真</strong>も、そのまま開いて保存できます。
             </div>
         </section>
 
-        <!-- 📱 PC画面用：スマホで開くQRコード（スマホ端末・Wi-Fi連携起動時は自動非表示） -->
-        <section id="publicQrCard" class="public-qr-card">
-            <div class="public-qr-info">
-                <div class="public-qr-title">📱 スマホで個人情報隠すくんを開く（QRコード）</div>
-                <p class="public-qr-desc">
-                    パソコンでこの画面を開き、右のQRコードをスマホのカメラで読み取ると、そのままスマホ画面で個人情報隠すくんを起動して撮影・墨消し・PDF保存ができます。
-                </p>
+        <!-- 📱 PCホームページ版用：スマホ単独起動QRの案内バー（file://・スマホ・Wi-Fi連携時は完全非表示） -->
+        <section id="publicQrLauncher" class="public-qr-launcher hidden">
+            <div class="public-qr-launcher-text">
+                <strong>📱 スマホだけで「個人情報隠すくん」を使いたい方へ</strong><br>
+                スマホ単体で開くQRコード（ホーム画面に追加して使える版）を表示できます。※パソコンへ写真を送る機能ではありません。
             </div>
-            <div class="public-qr-box">
-                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAHgAQMAAABHGizWAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACyElEQVR4nO3csXHrMAyAYfpcpMwIHkWj0aNlFI/g0oXOiAmAICVLyrtX0j+axDQ/psIRBKWkRBDEQCEtnq+Pk/2qX+U5fZcPjzLtsZwrYPDY+FFTJAf+KR8vctXhkw18yS3JXOdOYDD4CF8KuBX8LT8nW+1cxuaGLSU9R+9g8Kfhkj81q86vabnsVZPNAIPB/4G3olWAYPAHYY9VVtXwIi4Z9gCDwQe4RVSAr6/OJUdLBl59QI9GXYDB4D28iOjaWY7qvvZ8uX50N8DggXCtACX621rraUlYaj2NSXSgZtQdDAYf4TKqXbtrpKTPzbFkPVeJdSDauQoMHhQvqrPX6FOPRhJxtayyFbyqi7MSGAzewFbaneu0ekk01+vU3FWAO208MHg8bCvMVsndo/F2jiLuVLcpEbtktTY4GAzewzYaD+tMkXw1JZe3RhpgMPhv7LmWSgXocZFa8OlWqLudb3StAgSDR8UPm5bKrhQttlVJWCMqwAQGg3exrVBwfnYDJfSZuHSqfT3PXF1yda4Cg4fD/UsH/vSOWJplv07V1Q7622AweI39nJP9mTg9H82xg3UzLFH7LQ0MHhTrgESLoDXe9LG21t8uYSeo5V0sGAxe426F/sUGXW2zApSuUASDwRtYSvLVA1Mr+PwaSWPZ38726BwYPDb2rUnjbhc/k72bkLqsStHwligUwWDwHvbku6aUYlcqURsOb+cqAYM/AHvkdWmnWZWfbcn+b4DB4D28iNbf1oaDT48XTHWGtvHA4MGxtOjyx85KUcT5CUre3k0Ag8EbuN+rlgVfjrkanpIaYDD4EF/sq+z/JaS9Ytc/6RNXR1sNBzB4dBzPJFy84S26mv5IqXbiRMBg8L/iU52mo31/W8vA+/KBVDB4XOxRRzWr/L+1tYF28bN8sQEMBr/hFn1K+nVqXwHeUnWtAgSDwe+YIIhB4hcpzL8P0IJsmAAAAABJRU5ErkJggg==" alt="スマホで開くQRコード">
-                <div class="public-qr-caption">スマホカメラで読取</div>
-            </div>
+            <button type="button" class="btn-qr-open" onclick="window.openPublicQrModal()">
+                <span>📱</span> スマホ単独用QRコードを表示
+            </button>
         </section>
 
         <!-- ステップ2＆3：複数ページ管理・画質切替・墨消し作業場・リネーム保存 -->
@@ -1160,21 +1283,21 @@
             <!-- 編集メインカード（全画面化対象） -->
             <div id="editorCard" class="card">
 
-                <!-- 上段バー：スキャン再補正 ＆ 画質切り替え（白黒くっきり / グレー / オリジナル） ＆ 全画面 -->
+                <!-- 上段バー：スキャン再補正 ＆ 画質切り替え（白黒くっきり / グレー / カラー） ＆ 全画面 -->
                 <div id="editorTopBar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--gray-200);">
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
                         <button type="button" class="btn-action btn-indigo" onclick="window.openCropModalForCurrentPage()">
-                            📐 4隅の台形補正をやり直す
+                            📐 4隅の枠をやり直す
                         </button>
                         <div class="seg-group" title="スキャン画質の切り替え">
                             <button type="button" id="filterDocBtn" class="btn-seg" onclick="window.setPageFilter('doc')">
-                                ✨ 白黒くっきり
+                                ✨ 白黒（くっきり）
                             </button>
                             <button type="button" id="filterGrayBtn" class="btn-seg" onclick="window.setPageFilter('gray')">
                                 🩶 グレー
                             </button>
                             <button type="button" id="filterOrigBtn" class="btn-seg active-emerald" onclick="window.setPageFilter('orig')">
-                                🎨 オリジナル
+                                🎨 カラー（そのまま）
                             </button>
                         </div>
                     </div>
@@ -1186,7 +1309,7 @@
                     </div>
                 </div>
 
-                <!-- 中段ツールバー：墨消し操作モード・塗りの色（黒/白）・選択削除・1つ戻る・ズーム -->
+                <!-- 中段ツールバー：墨消し操作モード・塗りの色（黒/白）・選択削除・1つ戻す・ズーム -->
                 <div id="editorToolbarBox" class="toolbar-box">
                     <!-- 操作モード（塗る・編集 vs 画面を動かす） -->
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
@@ -1213,16 +1336,16 @@
                     <!-- 削除・戻る・ズーム -->
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
                         <button type="button" id="deleteSelectedBtn" class="btn-action btn-red" onclick="window.deleteSelectedRect()" disabled>
-                            🗑️ 選択枠を削除
+                            🗑️ 選んだ枠を消す
                         </button>
                         <button type="button" id="undoBtn" class="btn-action btn-amber" onclick="window.undoLastRect()" disabled>
-                            ↩️ 1つ戻る
+                            ↩️ 1つ戻す
                         </button>
 
                         <div style="display:inline-flex; align-items:center; gap:4px; margin-left:2px;">
-                            <button type="button" class="btn-action btn-outline" onclick="window.changeZoom(-0.25)">➖</button>
-                            <button type="button" id="zoomResetBtn" class="btn-action btn-outline" style="min-width:56px;" onclick="window.resetZoom()">100%</button>
-                            <button type="button" class="btn-action btn-outline" onclick="window.changeZoom(0.25)">➕</button>
+                            <button type="button" class="btn-action btn-outline" onclick="window.changeZoom(-0.25)" aria-label="縮小">➖</button>
+                            <button type="button" id="zoomResetBtn" class="btn-action btn-outline" style="min-width:60px;" onclick="window.resetZoom()">100%</button>
+                            <button type="button" class="btn-action btn-outline" onclick="window.changeZoom(0.25)" aria-label="拡大">➕</button>
                         </div>
                     </div>
                 </div>
@@ -1231,8 +1354,8 @@
                 <div id="canvasContainer">
                     <canvas id="mainCanvas" class="mode-draw"></canvas>
                 </div>
-                <p style="font-size:0.74rem; color:var(--gray-500); text-align:center; margin:6px 0 0 0;">
-                    💡 <strong>なぞって新規塗り</strong>／<strong>塗った四角をタップすると移動・4隅の丸でサイズ変更・削除</strong>ができます（2本指でスクロール可能）。
+                <p style="font-size:0.86rem; color:var(--gray-600); text-align:center; margin:8px 0 0 0; line-height:1.5;">
+                    💡 <strong>指やマウスでなぞると黒塗り</strong>できます。<strong>塗った四角を押すと移動・大きさ変更・削除</strong>ができます。
                 </p>
             </div>
 
@@ -1303,13 +1426,80 @@
 
     </main>
 
-    <!-- フッター（目立たない位置にオフライン用アプリ本体保存を配置） -->
+    <!-- フッター（目立たない位置にオフライン用アプリ本体保存＆スマホ登録QRボタンを配置） -->
     <footer class="app-footer">
-        <span>🛡️ 個人情報隠すくん VOL.2.0（右腕くんシリーズ１）｜完全ローカル処理・外部送信ゼロ</span>
-        <button type="button" id="saveAppBtn" class="btn-footer-subtle" onclick="window.saveStandaloneHtml()">
-            <span>💾</span> アプリ本体を保存（オフライン用HTML）
-        </button>
+        <span>🛡️ 個人情報隠すくん VOL.2.0（右腕くんシリーズ１）｜端末内だけで処理・外部送信ゼロ</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <button type="button" id="footerPublicQrBtn" class="btn-footer-subtle pc-only-inline" onclick="window.openPublicQrModal()">
+                <span>📱</span> スマホアプリ登録用QRを見る
+            </button>
+            <button type="button" id="saveAppBtn" class="btn-footer-subtle" onclick="window.saveStandaloneHtml()">
+                <span>💾</span> パソコン・USB用に保存（ネットなし用）
+            </button>
+        </div>
     </footer>
+
+    <!-- 📱 スマホ単独用QRコードモーダル（Web公開版・Wi-Fi連携・オフラインPCどこからでも確認可能） -->
+    <div id="publicQrModal" class="modal-backdrop hidden" onclick="if(event.target===this) window.closePublicQrModal()">
+        <div class="info-modal-card">
+            <div class="modal-header">
+                <span>📱 スマホアプリ登録用QRコード（ホーム画面追加用）</span>
+                <button type="button" class="btn-action btn-outline" style="padding:4px 10px; min-height:34px; font-size:0.8rem;" onclick="window.closePublicQrModal()">✕ 閉じる</button>
+            </div>
+            <div class="info-modal-body" style="text-align:center;">
+                <div class="qr-warn-box" style="text-align:left;">
+                    ⚠️ ご注意：このQRコードは<strong>スマホ単体で使う専用</strong>です。<br>
+                    このQRから撮った写真は<strong>パソコンには送られません</strong>。<br>
+                    （※パソコンへ送りたい場合は「個人情報隠すくん_スマホ連携起動.bat」を起動し、青い画面のQRを使ってください）
+                </div>
+                <div style="display:inline-block; background:#ffffff; border:2px solid var(--emerald-200); border-radius:14px; padding:12px; margin-bottom:10px;">
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAHgAQMAAABHGizWAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACyElEQVR4nO3csXHrMAyAYfpcpMwIHkWj0aNlFI/g0oXOiAmAICVLyrtX0j+axDQ/psIRBKWkRBDEQCEtnq+Pk/2qX+U5fZcPjzLtsZwrYPDY+FFTJAf+KR8vctXhkw18yS3JXOdOYDD4CF8KuBX8LT8nW+1cxuaGLSU9R+9g8Kfhkj81q86vabnsVZPNAIPB/4G3olWAYPAHYY9VVtXwIi4Z9gCDwQe4RVSAr6/OJUdLBl59QI9GXYDB4D28iOjaWY7qvvZ8uX50N8DggXCtACX621rraUlYaj2NSXSgZtQdDAYf4TKqXbtrpKTPzbFkPVeJdSDauQoMHhQvqrPX6FOPRhJxtayyFbyqi7MSGAzewFbaneu0ekk01+vU3FWAO208MHg8bCvMVsndo/F2jiLuVLcpEbtktTY4GAzewzYaD+tMkXw1JZe3RhpgMPhv7LmWSgXocZFa8OlWqLudb3StAgSDR8UPm5bKrhQttlVJWCMqwAQGg3exrVBwfnYDJfSZuHSqfT3PXF1yda4Cg4fD/UsH/vSOWJplv07V1Q7622AweI39nJP9mTg9H82xg3UzLFH7LQ0MHhTrgESLoDXe9LG21t8uYSeo5V0sGAxe426F/sUGXW2zApSuUASDwRtYSvLVA1Mr+PwaSWPZ38726BwYPDb2rUnjbhc/k72bkLqsStHwligUwWDwHvbku6aUYlcqURsOb+cqAYM/AHvkdWmnWZWfbcn+b4DB4D28iNbf1oaDT48XTHWGtvHA4MGxtOjyx85KUcT5CUre3k0Ag8EbuN+rlgVfjrkanpIaYDD4EF/sq+z/JaS9Ytc/6RNXR1sNBzB4dBzPJFy84S26mv5IqXbiRMBg8L/iU52mo31/W8vA+/KBVDB4XOxRRzWr/L+1tYF28bN8sQEMBr/hFn1K+nVqXwHeUnWtAgSDwe+YIIhB4hcpzL8P0IJsmAAAAABJRU5ErkJggg==" alt="スマホ単独起動用QRコード" style="width:190px; height:190px; display:block; image-rendering:pixelated;">
+                </div>
+                <p style="margin:0 0 10px 0; font-size:0.86rem; color:var(--gray-700); text-align:left;">
+                    <strong>📱 ホーム画面に追加してアプリ化できます：</strong><br>
+                    ・<strong>iPhone</strong>：Safariで開き、下の「共有（□に↑）」→「ホーム画面に追加」<br>
+                    ・<strong>Android</strong>：Chromeで開き、右上の「⋮」→「ホーム画面に追加」<br>
+                    ※一度ホーム画面に追加すれば、電波の弱い訪問先でもすぐ開きます。
+                </p>
+                <button type="button" class="btn-action bg-emerald" style="width:100%; color:#fff;" onclick="window.closePublicQrModal()">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📲 スマホ用：ホーム画面に追加する手順モーダル -->
+    <div id="homeInstallModal" class="modal-backdrop hidden" onclick="if(event.target===this) window.closeHomeInstallModal()">
+        <div class="info-modal-card">
+            <div class="modal-header">
+                <span>📲 スマホのホーム画面に追加する方法</span>
+                <button type="button" class="btn-action btn-outline" style="padding:4px 10px; min-height:34px; font-size:0.8rem;" onclick="window.closeHomeInstallModal()">✕ 閉じる</button>
+            </div>
+            <div class="info-modal-body">
+                <p style="margin:0 0 12px 0; font-weight:700; color:var(--emerald-800);">
+                    ホーム画面にアイコンを置くと、次からは1タップで確実に開けます（電波の弱い場所でも動きます）。
+                </p>
+                <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <div style="font-weight:800; color:#0f172a; margin-bottom:4px;">🍎 iPhone / iPad の方（Safari）</div>
+                    <ol style="margin:0; padding-left:20px;">
+                        <li>画面の一番下にある <strong>共有マーク（□に上矢印 ⬆️）</strong> を押す</li>
+                        <li>少し下にスクロールして <strong>「ホーム画面に追加」</strong> を押す</li>
+                        <li>右上の <strong>「追加」</strong> を押せば完了！</li>
+                    </ol>
+                </div>
+                <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:12px;">
+                    <div style="font-weight:800; color:#0f172a; margin-bottom:4px;">🤖 Android スマホの方（Chrome）</div>
+                    <ol style="margin:0; padding-left:20px;">
+                        <li>画面の右上にある <strong>「⋮」（点が縦に3つ）</strong> を押す</li>
+                        <li><strong>「ホーム画面に追加」</strong>（または「アプリをインストール」）を押す</li>
+                        <li>確認画面で <strong>「追加」</strong>（または「インストール」）を押せば完了！</li>
+                    </ol>
+                </div>
+                <div style="font-size:0.82rem; color:#92400e; background:#fffbeb; border:1px solid #fde047; border-radius:8px; padding:8px 10px; margin-bottom:12px;">
+                    ※LINEの中から開いている場合は追加できません。右下のマークからSafariやChromeで開き直してください。
+                </div>
+                <button type="button" class="btn-action bg-emerald" style="width:100%; color:#fff;" onclick="window.closeHomeInstallModal()">わかりました（閉じる）</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 📐 スキャン4隅指定・台形補正モーダル（静止画ベース・拡大ルーペ付き） -->
     <div id="cropModal" class="modal-backdrop hidden">
@@ -1360,7 +1550,7 @@
                         💻 パソコンへ送る
                     </button>
                     <button type="button" id="modalConfirmLocalBtn" class="btn-action modal-footer-confirm" style="flex:1;" onclick="window.executePerspectiveCrop()">
-                        ✅ 台形補正して墨消しへ進む
+                        ✅ まっすぐ補正して次へ進む
                     </button>
                 </div>
             </div>
@@ -1421,13 +1611,34 @@
         window.__BADGE_FALLBACK__ = "data:image/png;base64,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";
         (function(){ const b=document.getElementById('brandBadgeImg'); if(b && (!b.complete || b.naturalWidth===0)) b.src=window.__BADGE_FALLBACK__; })();
         // =========================================================================
-        // 1. PWA Service Worker 登録（HTTP/HTTPS環境で有効、file://環境では安全にスキップ）
+        // 1. PWA Service Worker 登録（公開HTTPSのみ有効／ローカル連携・file://では誤登録を完全防止）
         // =========================================================================
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
+        (function initServiceWorkerAndPwaSafety() {
+            const host = location.hostname || '';
+            const isLocalHostOrPrivateIp =
+                host === 'localhost' ||
+                host === '127.0.0.1' ||
+                host === '::1' ||
+                /^192\.168\./.test(host) ||
+                /^10\./.test(host) ||
+                /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
+            const sp = new URLSearchParams(location.search);
+            const isSyncOrHostMode = sp.get('sync') === '1' || sp.get('host') === '1';
+
+            if (isLocalHostOrPrivateIp || isSyncOrHostMode || location.protocol === 'file:') {
+                // ローカル連携URL・オフラインHTMLではPWA誤登録を防止し、過去のローカルSWも自動解除
+                document.querySelectorAll('link[rel="manifest"], meta[name="apple-mobile-web-app-capable"]').forEach(el => el.remove());
+                if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+                    navigator.serviceWorker.getRegistrations().then(regs => {
+                        regs.forEach(reg => reg.unregister().catch(() => {}));
+                    }).catch(() => {});
+                }
+            } else if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                });
+            }
+        })();
 
         // =========================================================================
         // 2. アプリ全体の状態管理（複数ページ・スキャン頂点・墨消し矩形）
@@ -3676,6 +3887,7 @@
                     showToast(`✅「${savedName}」を指定したフォルダーへ保存しました！`);
                     showSaveResultMessage(
                         `✅ <strong>${savedName}</strong> を、選んだフォルダーへ保存しました！<br>` +
+                        `👀 <strong>お願い</strong>：AIに渡したり共有する前に、保存したファイルを開いて「黒塗りの漏れ」がないか目で確認してください。<br>` +
                         `※別の場所やUSBメモリーにも保存したい場合は、もう一度「保存先を選んでPDF保存」を押してください。`
                     );
                     return;
@@ -3719,7 +3931,11 @@
             const whereGuide = isMobile
                 ? 'スマホの <strong>「ファイル」アプリ（Androidは「Files / マイファイル」）→「ダウンロード」</strong> の中に保存されました。'
                 : 'パソコンの <strong>「ダウンロード」フォルダー</strong> の中に保存されました。';
-            showSaveResultMessage(`✅ <strong>${outFileName}</strong> を保存しました！<br>📁 保存場所：${whereGuide}`);
+            showSaveResultMessage(
+                `✅ <strong>${outFileName}</strong> を保存しました！<br>` +
+                `📁 保存場所：${whereGuide}<br>` +
+                `👀 <strong>お願い</strong>：AIに渡す前に、保存したファイルを開いて「黒塗りの漏れ」がないか目で確認してください。`
+            );
         }
 
         window.saveFlattenedPdf = async function(forceDirectDownload) {
@@ -3763,7 +3979,12 @@
             const cloneCamModal = cloneDoc.querySelector('#cameraModal');
             const cloneSyncHost = cloneDoc.querySelector('#syncHostPanel');
             const cloneSyncClient = cloneDoc.querySelector('#syncClientBanner');
-            const clonePublicQr = cloneDoc.querySelector('#publicQrCard');
+            const cloneSyncClientDisc = cloneDoc.querySelector('#syncClientDisconnectedBanner');
+            const cloneModeBar = cloneDoc.querySelector('#modeStatusBar');
+            const clonePublicQrLauncher = cloneDoc.querySelector('#publicQrLauncher');
+            const cloneHomeInstallLauncher = cloneDoc.querySelector('#homeInstallLauncher');
+            const clonePublicQrModal = cloneDoc.querySelector('#publicQrModal');
+            const cloneHomeInstallModal = cloneDoc.querySelector('#homeInstallModal');
             const cloneToast = cloneDoc.querySelector('#toastBox');
             const cloneTourOverlay = cloneDoc.querySelector('#tourOverlay');
             const cloneTourCard = cloneDoc.querySelector('#tourCard');
@@ -3777,7 +3998,12 @@
             if (cloneCamModal) cloneCamModal.classList.add('hidden');
             if (cloneSyncHost) cloneSyncHost.classList.add('hidden');
             if (cloneSyncClient) cloneSyncClient.classList.add('hidden');
-            if (clonePublicQr) clonePublicQr.classList.remove('hidden');
+            if (cloneSyncClientDisc) cloneSyncClientDisc.classList.add('hidden');
+            if (cloneModeBar) cloneModeBar.classList.add('hidden');
+            if (clonePublicQrLauncher) clonePublicQrLauncher.classList.add('hidden');
+            if (cloneHomeInstallLauncher) cloneHomeInstallLauncher.classList.add('hidden');
+            if (clonePublicQrModal) clonePublicQrModal.classList.add('hidden');
+            if (cloneHomeInstallModal) cloneHomeInstallModal.classList.add('hidden');
             if (cloneToast) cloneToast.classList.add('hidden');
             if (cloneTourOverlay) cloneTourOverlay.classList.add('hidden');
             if (cloneTourCard) cloneTourCard.classList.add('hidden');
@@ -3804,11 +4030,127 @@
         };
 
         // =========================================================================
-        // 11. スマホ⇔PC 同一Wi-Fi直接連携（案A：PCへ送信 / 案B：スマホでそのまま編集）
+        // 11. 動作モード表示・QR案内モーダル・スマホ⇔PC Wi-Fi連携＆切断検知
         // =========================================================================
         let syncClientToken = null;
         let syncHostPollTimer = null;
+        let syncClientPingTimer = null;
         let syncReceivedCount = 0;
+        let syncHostConsecutiveErrors = 0;
+
+        window.openPublicQrModal = function() {
+            const m = document.getElementById('publicQrModal');
+            if (m) m.classList.remove('hidden');
+        };
+        window.closePublicQrModal = function() {
+            const m = document.getElementById('publicQrModal');
+            if (m) m.classList.add('hidden');
+        };
+        window.openHomeInstallModal = function() {
+            const m = document.getElementById('homeInstallModal');
+            if (m) m.classList.remove('hidden');
+        };
+        window.closeHomeInstallModal = function() {
+            const m = document.getElementById('homeInstallModal');
+            if (m) m.classList.add('hidden');
+        };
+        window.dismissHomeInstallBar = function() {
+            const bar = document.getElementById('homeInstallLauncher');
+            if (bar) bar.classList.add('hidden');
+            try { sessionStorage.setItem('kakusukun_hide_install_bar', '1'); } catch (e) {}
+        };
+
+        function showStandaloneModeUi() {
+            const bar = document.getElementById('modeStatusBar');
+            const text = document.getElementById('modeStatusText');
+            const qrLauncher = document.getElementById('publicQrLauncher');
+            const homeBar = document.getElementById('homeInstallLauncher');
+            const isFile = location.protocol === 'file:';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            const isStandalonePwa =
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true;
+
+            if (bar && text) {
+                bar.classList.remove('hidden', 'offline-pc');
+                if (isFile) {
+                    bar.classList.add('offline-pc');
+                    text.textContent = '💻 パソコン単体モード（ネットなし動作・このパソコンの中だけで安全に処理）';
+                } else if (isMobile) {
+                    text.textContent = '🟢 スマホ単独モード（このスマホの中だけで安全に処理・外部送信なし）';
+                } else {
+                    text.textContent = '🟢 単独モード（このパソコンの中だけで安全に処理・外部送信なし）';
+                }
+            }
+
+            // PCのWeb公開版（https:）のときだけ「スマホ単独用QRコードを表示」ボタンを出す
+            // file://（PC・USB保存版）では誤解防止のため絶対に表示しない
+            if (qrLauncher) {
+                if (!isFile && !isMobile && location.protocol === 'https:') {
+                    qrLauncher.classList.remove('hidden');
+                } else {
+                    qrLauncher.classList.add('hidden');
+                }
+            }
+
+            // スマホのWeb公開版（未インストール時）のみ「ホーム画面に追加」のやさしい案内を表示
+            if (homeBar) {
+                let dismissed = false;
+                try { dismissed = sessionStorage.getItem('kakusukun_hide_install_bar') === '1'; } catch (e) {}
+                if (!isFile && isMobile && location.protocol === 'https:' && !isStandalonePwa && !dismissed) {
+                    homeBar.classList.remove('hidden');
+                } else {
+                    homeBar.classList.add('hidden');
+                }
+            }
+        }
+
+        function setSyncClientDisconnected(isDisconnected, reasonText) {
+            const okBanner = document.getElementById('syncClientBanner');
+            const ngBanner = document.getElementById('syncClientDisconnectedBanner');
+            const reasonEl = document.getElementById('syncClientDisconnectedReason');
+            if (isDisconnected) {
+                if (okBanner) okBanner.classList.add('hidden');
+                if (ngBanner) ngBanner.classList.remove('hidden');
+                if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+            } else {
+                if (ngBanner) ngBanner.classList.add('hidden');
+                if (okBanner) okBanner.classList.remove('hidden');
+            }
+        }
+
+        window.checkSyncClientConnection = async function(manualTrigger) {
+            if (!syncClientToken) return false;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3500);
+                const res = await fetch('/api/sync/ping?token=' + encodeURIComponent(syncClientToken), {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (res.ok) {
+                    setSyncClientDisconnected(false);
+                    if (manualTrigger) showToast('✅ パソコンとの連携は正常です！');
+                    return true;
+                }
+                let msg = 'パソコン側が再起動されたか、QRコードが古くなっています。パソコン画面の新しいQRコードを読み直してください。';
+                try {
+                    const j = await res.json();
+                    if (j && j.error) msg = j.error;
+                } catch (e) {}
+                setSyncClientDisconnected(true, msg);
+                if (manualTrigger) showToast('⚠️ パソコンとの連携が切れています');
+                return false;
+            } catch (err) {
+                setSyncClientDisconnected(
+                    true,
+                    'パソコンの連携サーバー（黒い画面）が閉じているか、Wi-Fiが切れています。パソコンで起動し直し、新しいQRコードを読み取ってください。'
+                );
+                if (manualTrigger) showToast('⚠️ パソコンに接続できませんでした');
+                return false;
+            }
+        };
 
         async function uploadCanvasToPc(canvas, filterName) {
             if (!syncClientToken) return false;
@@ -3824,8 +4166,12 @@
                     const j = await res.json();
                     if (j && j.error) errMsg = j.error;
                 } catch (e) {}
+                if (res.status === 403) {
+                    setSyncClientDisconnected(true, errMsg);
+                }
                 throw new Error(errMsg);
             }
+            setSyncClientDisconnected(false);
             return true;
         }
 
@@ -3859,7 +4205,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                alert('パソコンへの送信に失敗しました：' + (err.message || err));
+                alert('パソコンへの送信に失敗しました。\nパソコン画面の連携サーバー（黒い画面）が開いているか確認し、新しいQRコードを読み直してください。\n\n詳細：' + (err.message || err));
             } finally {
                 if (sendBtn) {
                     sendBtn.disabled = false;
@@ -3877,7 +4223,7 @@
                 await uploadCanvasToPc(page.displayCanvas, page.filter);
                 showToast('✅ 表示中のページをパソコンへ送りました！');
             } catch (err) {
-                alert('パソコンへの送信に失敗しました：' + (err.message || err));
+                alert('パソコンへの送信に失敗しました。\nパソコン画面の新しいQRコードを読み直してください。\n\n詳細：' + (err.message || err));
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -3901,11 +4247,38 @@
             });
         }
 
+        function setSyncHostDisconnected(isDisconnected) {
+            const panel = document.getElementById('syncHostPanel');
+            const statusEl = document.getElementById('syncHostStatus');
+            const guideEl = document.getElementById('syncHostDisconnectGuide');
+            if (isDisconnected) {
+                if (panel) panel.classList.add('sync-disconnected');
+                if (statusEl) {
+                    statusEl.classList.add('disconnected');
+                    statusEl.textContent = '🔴 パソコンとの連携が止まっています';
+                }
+                if (guideEl) guideEl.classList.remove('hidden');
+            } else {
+                if (panel) panel.classList.remove('sync-disconnected');
+                if (statusEl) {
+                    statusEl.classList.remove('disconnected');
+                    statusEl.textContent = syncReceivedCount > 0
+                        ? `✅ スマホから受信済み（合計 ${syncReceivedCount} 枚）・引き続き待機中`
+                        : '🟢 スマホからの受信待機中…';
+                }
+                if (guideEl) guideEl.classList.add('hidden');
+            }
+        }
+
         async function pollIncomingFromPhone() {
             try {
                 const res = await fetch('/api/sync/poll', { cache: 'no-store' });
-                if (!res.ok) return;
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
+                if (syncHostConsecutiveErrors >= 2) {
+                    setSyncHostDisconnected(false);
+                }
+                syncHostConsecutiveErrors = 0;
                 if (data && Array.isArray(data.items) && data.items.length > 0) {
                     for (const item of data.items) {
                         const c = await loadDataUrlToCanvas(item.dataUrl);
@@ -3913,19 +4286,22 @@
                         syncReceivedCount++;
                     }
                     renderWorkspace();
-                    const statusEl = document.getElementById('syncHostStatus');
-                    if (statusEl) {
-                        statusEl.textContent = `✅ スマホから受信済み（合計 ${syncReceivedCount} 枚）・引き続き待機中`;
-                    }
+                    setSyncHostDisconnected(false);
                     showToast(`📱 スマホから ${data.items.length} 枚の書類が届きました！そのまま黒塗りできます`);
                 }
             } catch (err) {
-                // サーバー停止時等は静かに無視
+                syncHostConsecutiveErrors++;
+                if (syncHostConsecutiveErrors >= 2) {
+                    setSyncHostDisconnected(true);
+                }
             }
         }
 
         async function initLocalSyncMode() {
-            if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+            if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+                showStandaloneModeUi();
+                return;
+            }
             const params = new URLSearchParams(location.search);
             const isSyncClient = params.get('sync') === '1' && params.get('token');
 
@@ -3935,12 +4311,27 @@
                 const sendPcBtn = document.getElementById('modalSendToPcBtn');
                 const localBtn = document.getElementById('modalConfirmLocalBtn');
                 const pageSendBtn = document.getElementById('sendCurrentPageToPcBtn');
-                const publicQr = document.getElementById('publicQrCard');
+                const qrLauncher = document.getElementById('publicQrLauncher');
+                const homeBar = document.getElementById('homeInstallLauncher');
+                const modeBar = document.getElementById('modeStatusBar');
                 if (banner) banner.classList.remove('hidden');
                 if (sendPcBtn) sendPcBtn.classList.remove('hidden');
-                if (localBtn) localBtn.textContent = '📱 スマホで墨消し';
+                if (localBtn) localBtn.textContent = '📱 スマホで黒塗り';
                 if (pageSendBtn) pageSendBtn.classList.remove('hidden');
-                if (publicQr) publicQr.classList.add('hidden');
+                if (qrLauncher) qrLauncher.classList.add('hidden');
+                if (homeBar) homeBar.classList.add('hidden');
+                if (modeBar) modeBar.classList.add('hidden');
+
+                // 起動直後・画面復帰時・定期的にパソコン連携の生存確認を行う
+                window.checkSyncClientConnection(false);
+                if (!syncClientPingTimer) {
+                    syncClientPingTimer = setInterval(() => window.checkSyncClientConnection(false), 20000);
+                }
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        window.checkSyncClientConnection(false);
+                    }
+                });
                 return;
             }
 
@@ -3948,27 +4339,39 @@
             if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
                 try {
                     const res = await fetch('/api/sync/info', { cache: 'no-store' });
-                    if (!res.ok) return;
+                    if (!res.ok) throw new Error('sync info unavailable');
                     const info = await res.json();
                     if (info && info.enabled) {
                         const panel = document.getElementById('syncHostPanel');
                         const qrImg = document.getElementById('syncHostQrImg');
                         const urlText = document.getElementById('syncLanUrlText');
                         const httpsHint = document.getElementById('syncHttpsHint');
-                        const publicQr = document.getElementById('publicQrCard');
+                        const qrLauncher = document.getElementById('publicQrLauncher');
+                        const modeBar = document.getElementById('modeStatusBar');
                         if (qrImg) qrImg.src = '/api/sync/qr.svg?t=' + Date.now();
                         if (urlText) urlText.textContent = info.lanUrl;
                         if (httpsHint && info.httpsEnabled) httpsHint.classList.remove('hidden');
                         if (panel) panel.classList.remove('hidden');
-                        if (publicQr) publicQr.classList.add('hidden');
+                        if (qrLauncher) qrLauncher.classList.add('hidden');
+                        if (modeBar) modeBar.classList.add('hidden');
                         if (!syncHostPollTimer) {
                             syncHostPollTimer = setInterval(pollIncomingFromPhone, 1500);
                         }
+                        return;
                     }
                 } catch (err) {
-                    // 通常Web公開やプレビュー時は何もしない
+                    // サーバー停止状態で ?host=1 を開いた場合は切断パネルを明示表示
+                    if (params.get('host') === '1') {
+                        const panel = document.getElementById('syncHostPanel');
+                        if (panel) panel.classList.remove('hidden');
+                        setSyncHostDisconnected(true);
+                        return;
+                    }
                 }
             }
+
+            // 通常Web公開版・単体表示
+            showStandaloneModeUi();
         }
 
         initLocalSyncMode();
@@ -3997,50 +4400,50 @@
             {
                 targetId: 'uploadCard',
                 needsWorkspace: false,
-                title: '① 書類を撮影・または画像を追加（複数枚OK）',
-                body: '「📸 カメラで撮影してスキャン」を押すと緑のガイド枠付きカメラが起動し、撮影後に書類の4隅を自動検出してまっすぐ台形補正します。端末内の写真（JPG/PNG）やPDFの複数選択、PCでのドラッグ＆ドロップ・Ctrl+V貼り付けにも対応しています。'
+                title: '① 書類を撮る・または写真を選ぶ（何枚でもOK）',
+                body: '「📸 カメラで書類を撮る」を押すと緑の枠付きカメラが開き、撮った書類の4隅を自動で合わせてまっすぐ補正します。端末内の写真やPDFをまとめて選ぶこともできます。'
             },
             {
                 targetId: 'thumbStripCard',
                 needsWorkspace: true,
                 title: '② 複数ページの管理・追加・削除',
-                body: '複数枚の書類をまとめて管理できます。サムネイルをタップしてページ切替、◀／▶で並び替え、「📸 追加撮影」「➕ 画像追加」「🗑️ この写真を削除」「🧹 すべてクリア」もここで行えます。'
+                body: '複数枚の書類をまとめて管理できます。サムネイルを押してページ切替、◀／▶で並び替え、「📸 追加撮影」「➕ 画像追加」「🗑️ この写真を削除」「🧹 すべてクリア」もここで行えます。'
             },
             {
                 targetId: 'editorTopBar',
                 needsWorkspace: true,
-                title: '③ 台形補正のやり直し・画質仕上げ・全画面表示',
-                body: '取り込み後でも「📐 4隅の台形補正をやり直す」や、影を飛ばす「✨ 白黒くっきり」「🩶 グレー」「🎨 オリジナル」の切替ができます。細かい作業をしたいときは「⛶ 大きく全画面表示」が便利です。'
+                title: '③ 枠のやり直し・画質仕上げ・全画面表示',
+                body: '取り込み後でも「📐 4隅の枠をやり直す」や、影を飛ばす「✨ 白黒（くっきり）」「🩶 グレー」「🎨 カラー（そのまま）」の切替ができます。細かい作業をしたいときは「⛶ 大きく全画面表示」が便利です。'
             },
             {
                 targetId: 'editorToolbarBox',
                 needsWorkspace: true,
-                title: '④ 墨消しツール（塗る／動かす・黒白・ズーム）',
-                body: '通常は「🖊️ 塗る・サイズ変更」でなぞって塗りつぶします。画面をスクロールしたいときは「✋ 画面を動かす」へ切替。黒塗り／白塗りの切替、「🗑️ 選択枠を削除」「↩️ 1つ戻る」、細かい文字用の拡大（➕／➖）が使えます。'
+                title: '④ 黒塗りツール（塗る／動かす・黒白・拡大）',
+                body: '通常は「🖊️ 塗る・サイズ変更」でなぞって塗りつぶします。画面を動かしたいときは「✋ 画面を動かす」へ切替。黒塗り／白塗りの切替、「🗑️ 選んだ枠を消す」「↩️ 1つ戻す」、拡大（➕／➖）が使えます。'
             },
             {
                 targetId: 'canvasContainer',
                 needsWorkspace: true,
-                title: '⑤ 作業キャンバス（なぞって墨消し／そのままPDF化もOK）',
-                body: '書類の上をマウスや指でなぞると墨消し枠が作れます。塗った枠をタップすると移動や4隅の丸でサイズ変更が可能です。墨消しを一切入れずにそのまま保存すれば、介護保険証などのペーパーレスPDF保存にも使えます。'
+                title: '⑤ 作業キャンバス（なぞって黒塗り／そのままPDF化もOK）',
+                body: '書類の上をマウスや指でなぞると黒塗り枠が作れます。塗った枠を押すと移動や4隅の丸でサイズ変更ができます。黒塗りを入れずにそのまま保存すれば、介護保険証などのペーパーレスPDF保存にも使えます。'
             },
             {
                 targetId: 'saveSectionCard',
                 needsWorkspace: true,
                 title: '⑥ 書類名を選んで保存（保存先フォルダー・USB指定対応）',
-                body: '「📂 書類名を選ぶ」から18種類の書類名を選べ、当日の日付が自動で入ります。パソコンでは「名前を付けて保存」画面で保存先フォルダーやUSBメモリーを指定でき、スマホでは共有メニューから「ファイルに保存」等を選べます。'
+                body: '「📂 書類名を選ぶ」から18種類の書類名を選べ、当日の日付が自動で入ります。パソコンでは保存先フォルダーやUSBメモリーを指定でき、スマホでは共有メニューから「ファイルに保存」等を選べます。'
             },
             {
                 targetId: 'manualPdfBtn',
                 needsWorkspace: false,
                 title: '⑦ 図解マニュアル（PDF）をいつでも閲覧',
-                body: '詳しい操作手順やスマホ⇔パソコンWi-Fi連携の方法、注意事項をまとめたA4・2ページの図解マニュアル（PDF）を、ここからいつでも開いて確認・印刷できます。'
+                body: '詳しい操作手順やスマホ⇔パソコン連携の方法、QRコードの使い分けをまとめた図解マニュアル（PDF）を、ここからいつでも開いて確認・印刷できます。'
             },
             {
                 targetId: 'saveAppBtn',
                 needsWorkspace: false,
-                title: '⑧ アプリ本体を保存（ネット未接続PCでも動作）',
-                body: 'このボタンを押すとアプリ本体を単一のHTMLファイルとして保存できます。USBメモリー等でネット未接続のパソコンに持ち込めば、完全オフラインのまま安全に利用できます。'
+                title: '⑧ パソコン・USB用に保存（ネット未接続PCでも動作）',
+                body: 'このボタンを押すとアプリ本体を1つのHTMLファイルとして保存できます。USBメモリー等でネット未接続のパソコンに持ち込めば、完全オフラインのまま安全に利用できます。'
             }
         ];
 

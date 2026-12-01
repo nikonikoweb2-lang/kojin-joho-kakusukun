@@ -1,8 +1,10 @@
 {
+  "id": "./",
   "name": "個人情報隠すくんVOL.2.0(右腕くんシリーズ1）",
   "short_name": "隠すくんV2",
   "description": "完全オフライン対応。書類の台形スキャン補正・影飛ばし・黒塗り/白塗り墨消し・PDF一括保存アプリ",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f0fdf4",
   "theme_color": "#059669",

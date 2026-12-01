@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakusukun-offline-v2.8';
+const CACHE_NAME = 'kakusukun-offline-v2.9';
 const ASSETS = [
   './',
   './index.html',
@@ -35,17 +35,37 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  // 同一オリジン以外・APIリクエストはキャッシュ対象外
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // キャッシュ優先＋裏で最新版を更新（Stale-While-Revalidate）
+  // 電波が弱い場所やオフライン、時間経過後でもホーム画面から一瞬で確実に起動できるようにする
   event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.ok) {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, clone);
-          });
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+        const networkFetch = fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch(() => null);
+
+        if (cachedResponse) {
+          event.waitUntil(networkFetch);
+          return cachedResponse;
         }
-        return networkResponse;
+
+        return networkFetch.then((netRes) => {
+          if (netRes) return netRes;
+          return cache.match('./index.html');
+        });
       })
-      .catch(() => caches.match(event.request).then((res) => res || caches.match('./index.html')))
+    )
   );
 });
