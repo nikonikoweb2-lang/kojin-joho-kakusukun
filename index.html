@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#1d4ed8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="隠すくんV2">
@@ -50,7 +50,7 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
             margin: 0;
             padding: 0 0 48px 0;
-            background-color: #f0fdf4;
+            background-color: #eff6ff;
             color: var(--gray-800);
             touch-action: manipulation;
             -webkit-text-size-adjust: 100%;
@@ -71,12 +71,63 @@
             cursor: not-allowed;
         }
 
-        /* ヘッダー */
+        /* ヘッダー（モード別テーマカラーでひと目で判別可能） */
+        /* 🔵 デフォルト（モード①：スマホ専用版）＝アプリアイコンと同じ青色 */
         .app-header {
-            background-color: var(--emerald-600);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
-            padding: 10px 14px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            padding: 12px 14px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+            transition: background 0.2s ease;
+        }
+        .mode-header-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            color: #1e40af;
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+        }
+
+        /* 🟢 モード②：PC⇔スマホ連携版（鮮やかなエメラルドグリーン） */
+        body.theme-sync {
+            background-color: #f0fdf4;
+        }
+        body.theme-sync .app-header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        body.theme-sync .mode-header-pill {
+            background: #fef08a;
+            color: #065f46;
+        }
+        body.theme-sync .brand-sub {
+            color: #d1fae5;
+        }
+        body.theme-sync .card {
+            border-color: #a7f3d0;
+        }
+
+        /* 🔷 モード③：パソコン専属版（落ち着いたネイビー） */
+        body.theme-pc-standalone {
+            background-color: #f1f5f9;
+        }
+        body.theme-pc-standalone .app-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f2942 100%);
+        }
+        body.theme-pc-standalone .mode-header-pill {
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+        body.theme-pc-standalone .brand-sub {
+            color: #cbd5e1;
+        }
+        body.theme-pc-standalone .card {
+            border-color: #cbd5e1;
         }
         .header-inner {
             max-width: 960px;
@@ -700,10 +751,10 @@
             background: #1d4ed8;
         }
 
-        /* スマホ⇔PC Wi-Fi連携パネル＆バナー */
+        /* スマホ⇔PC Wi-Fi連携パネル＆バナー（緑テーマに統一） */
         .sync-host-card {
-            background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
-            border: 2px solid #93c5fd;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 2px solid #34d399;
             border-radius: 14px;
             padding: 12px 14px;
             margin-bottom: 12px;
@@ -718,7 +769,7 @@
         }
         .sync-host-qr-wrap {
             background: #ffffff;
-            border: 2px solid #bfdbfe;
+            border: 2px solid #6ee7b7;
             border-radius: 12px;
             padding: 6px;
             text-align: center;
@@ -739,8 +790,8 @@
             align-items: center;
             gap: 6px;
             background: #ffffff;
-            border: 1.5px solid #93c5fd;
-            color: #1e40af;
+            border: 1.5px solid #34d399;
+            color: #065f46;
             font-size: 0.86rem;
             font-weight: 800;
             padding: 6px 12px;
@@ -753,7 +804,7 @@
             color: #991b1b;
         }
         .sync-client-banner {
-            background: #1d4ed8;
+            background: #047857;
             color: #ffffff;
             padding: 11px 14px;
             border-radius: 12px;
@@ -766,7 +817,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+            box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25);
         }
         .sync-client-banner.disconnected {
             background: #dc2626;
@@ -1129,8 +1180,9 @@
             <div class="brand-row">
                 <img id="brandBadgeImg" class="brand-badge" src="./icon-192.png" alt="個人情報隠すくんVOL.2.0 アプリアイコン" onerror="this.onerror=null; this.src=window.__BADGE_FALLBACK__ || '';">
                 <div>
-                    <h1 class="brand-title">個人情報隠すくんVOL.2.0(右腕くんシリーズ1）</h1>
-                    <p class="brand-sub">🔒 完全オフライン動作・外部通信ゼロ。書類のスキャンPDF化（ペーパーレス保存）＆墨消しを端末内だけで完結</p>
+                    <div id="modeHeaderPill" class="mode-header-pill">📱 スマホ専用版（この端末だけで完結）</div>
+                    <h1 id="brandTitleText" class="brand-title">個人情報隠すくんVOL.2.0(右腕くんシリーズ1）</h1>
+                    <p id="brandSubText" class="brand-sub">🔒 完全オフライン動作・外部通信ゼロ。書類のスキャンPDF化（ペーパーレス保存）＆墨消しを端末内だけで完結</p>
                 </div>
             </div>
             <div class="header-actions">
@@ -3973,6 +4025,8 @@
         // =========================================================================
         window.saveStandaloneHtml = function() {
             const cloneDoc = document.documentElement.cloneNode(true);
+            const cloneBody = cloneDoc.querySelector('body');
+            if (cloneBody) cloneBody.classList.remove('theme-sync', 'theme-pc-standalone');
             const cloneWork = cloneDoc.querySelector('#workspaceSection');
             const cloneEditor = cloneDoc.querySelector('#editorCard');
             const cloneModal = cloneDoc.querySelector('#cropModal');
@@ -4060,6 +4114,40 @@
             try { sessionStorage.setItem('kakusukun_hide_install_bar', '1'); } catch (e) {}
         };
 
+        function applyAppVisualTheme(themeMode) {
+            document.body.classList.remove('theme-sync', 'theme-pc-standalone');
+            const pill = document.getElementById('modeHeaderPill');
+            const sub = document.getElementById('brandSubText');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+            if (themeMode === 'sync-host') {
+                document.body.classList.add('theme-sync');
+                if (pill) pill.textContent = '🔗 パソコン連携版（受信側・パソコン）';
+                if (sub) sub.textContent = '📡 同じWi-Fiのスマホから写真を受信 → パソコンの大画面で黒塗り＆PDF保存（外部送信ゼロ）';
+                if (themeMeta) themeMeta.setAttribute('content', '#059669');
+            } else if (themeMode === 'sync-client') {
+                document.body.classList.add('theme-sync');
+                if (pill) pill.textContent = '🔗 パソコン連携版（送信カメラ・スマホ）';
+                if (sub) sub.textContent = '📸 ここで撮った写真をパソコンへ直接送れます（※ホーム画面には追加しないでください）';
+                if (themeMeta) themeMeta.setAttribute('content', '#059669');
+            } else if (themeMode === 'pc-file') {
+                document.body.classList.add('theme-pc-standalone');
+                if (pill) pill.textContent = '💻 パソコン専属版（USB・ネットなし）';
+                if (sub) sub.textContent = '💾 パソコンやUSB内の写真・PDFを取り込んで黒塗り＆保存。ネット未接続でも完全に動きます';
+                if (themeMeta) themeMeta.setAttribute('content', '#1e3a5f');
+            } else if (themeMode === 'pc-web') {
+                document.body.classList.add('theme-pc-standalone');
+                if (pill) pill.textContent = '💻 パソコン単独版（ブラウザ完結）';
+                if (sub) sub.textContent = '💻 このパソコンの中だけで写真・PDFを黒塗り＆保存します（外部送信ゼロ・スマホ連携なし）';
+                if (themeMeta) themeMeta.setAttribute('content', '#1e3a5f');
+            } else {
+                // スマホ専用版（青：アイコンと同じ色）
+                if (pill) pill.textContent = '📱 スマホ専用版（ホーム画面追加OK）';
+                if (sub) sub.textContent = '🔒 スマホの中だけで完結・外部送信ゼロ。撮影〜黒塗り〜PDF保存までこれ1台でOK';
+                if (themeMeta) themeMeta.setAttribute('content', '#1d4ed8');
+            }
+        }
+
         function showStandaloneModeUi() {
             const bar = document.getElementById('modeStatusBar');
             const text = document.getElementById('modeStatusText');
@@ -4071,15 +4159,24 @@
                 (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
                 window.navigator.standalone === true;
 
+            if (isFile) {
+                applyAppVisualTheme('pc-file');
+            } else if (isMobile) {
+                applyAppVisualTheme('mobile-standalone');
+            } else {
+                applyAppVisualTheme('pc-web');
+            }
+
             if (bar && text) {
                 bar.classList.remove('hidden', 'offline-pc');
                 if (isFile) {
                     bar.classList.add('offline-pc');
-                    text.textContent = '💻 パソコン単体モード（ネットなし動作・このパソコンの中だけで安全に処理）';
+                    text.textContent = '💻 パソコン専属モード（ネットなし動作・このパソコンの中だけで安全に処理）';
                 } else if (isMobile) {
-                    text.textContent = '🟢 スマホ単独モード（このスマホの中だけで安全に処理・外部送信なし）';
+                    text.textContent = '🟢 スマホ専用モード（このスマホの中だけで安全に処理・外部送信なし）';
                 } else {
-                    text.textContent = '🟢 単独モード（このパソコンの中だけで安全に処理・外部送信なし）';
+                    bar.classList.add('offline-pc');
+                    text.textContent = '💻 パソコン単独モード（このパソコンの中だけで安全に処理・外部送信なし）';
                 }
             }
 
@@ -4307,6 +4404,7 @@
 
             if (isSyncClient) {
                 syncClientToken = params.get('token');
+                applyAppVisualTheme('sync-client');
                 const banner = document.getElementById('syncClientBanner');
                 const sendPcBtn = document.getElementById('modalSendToPcBtn');
                 const localBtn = document.getElementById('modalConfirmLocalBtn');
@@ -4342,6 +4440,7 @@
                     if (!res.ok) throw new Error('sync info unavailable');
                     const info = await res.json();
                     if (info && info.enabled) {
+                        applyAppVisualTheme('sync-host');
                         const panel = document.getElementById('syncHostPanel');
                         const qrImg = document.getElementById('syncHostQrImg');
                         const urlText = document.getElementById('syncLanUrlText');
@@ -4362,6 +4461,7 @@
                 } catch (err) {
                     // サーバー停止状態で ?host=1 を開いた場合は切断パネルを明示表示
                     if (params.get('host') === '1') {
+                        applyAppVisualTheme('sync-host');
                         const panel = document.getElementById('syncHostPanel');
                         if (panel) panel.classList.remove('hidden');
                         setSyncHostDisconnected(true);
