@@ -4756,7 +4756,7 @@
             mainCtx.fillRect(112, 166, 300, 34);
             mainCtx.fillStyle = '#4b5563';
             mainCtx.font = '16px sans-serif';
-            mainCtx.fillText('※ ガイドを閉じると元の画面へ自動で戻ります。', 48, 280);
+            mainCtx.fillText('※ ガイドを閉じても、この画面のまま続けられます。', 48, 280);
         }
 
         function positionCoachCard(targetEl) {
@@ -4942,18 +4942,8 @@
             document.getElementById('tourOverlay').classList.add('hidden');
             document.getElementById('tourCard').classList.add('hidden');
 
-            // ツアー開始前の画面状態へ復元
-            if (coachSavedWorkspaceHidden && pages.length === 0) {
-                workspaceSection.classList.add('hidden');
-            }
-            if (coachDrewPlaceholderCanvas && pages.length === 0) {
-                mainCanvas.removeAttribute('width');
-                mainCanvas.removeAttribute('height');
-                mainCanvas.removeAttribute('style');
-                coachDrewPlaceholderCanvas = false;
-            }
-            // 2026-12-12 変更：先頭へ戻さず、ガイドを始める前の位置へ戻す（途中のなめらかなスクロールも止める）
-            window.scrollTo({ top: coachTourStartScrollY, left: 0, behavior: 'auto' });
+            // 2026-12-12 変更：閉じても画面を動かさない（ステップ2以降で閉じても、ステップ1の画面へ戻さない・先頭へも戻さない）
+            // 見ていた編集エリア（サンプル表示を含む）とスクロール位置はそのまま残す
             const guideBtn = document.getElementById('coachGuideBtn');
             if (guideBtn && guideBtn.focus) { try { guideBtn.focus({ preventScroll: true }); } catch (e) {} }
         };
