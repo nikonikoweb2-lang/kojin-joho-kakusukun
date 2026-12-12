@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakusukun-offline-v2.13';
+const CACHE_NAME = 'kakusukun-offline-v2.15';
 const ASSETS = [
   './',
   './index.html',
