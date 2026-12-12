@@ -1077,6 +1077,31 @@
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
             color: var(--gray-800);
         }
+        /* 2026-12-12 追加：続きから／最初からの選択 */
+        .tour-resume-box {
+            position: fixed;
+            left: 50%;
+            bottom: max(14px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            width: min(400px, calc(100vw - 24px));
+            background: #ffffff;
+            border: 3px solid #facc15;
+            border-radius: 16px;
+            padding: 14px;
+            z-index: 105;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+            color: var(--gray-800);
+            box-sizing: border-box;
+        }
+        .tour-resume-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tour-resume-btns button {
+            flex: 1 1 140px;
+            min-height: 44px;
+        }
         .tour-card.pos-bottom {
             bottom: max(14px, env(safe-area-inset-bottom));
             top: auto;
@@ -1652,7 +1677,8 @@
     </div>
 
     <!-- 🔰 コーチマーク（インタラクティブ使い方ガイド） -->
-    <div id="tourOverlay" class="tour-overlay hidden" onclick="window.endCoachTour()"></div>
+    <!-- 2026-12-12 変更：暗い部分を押しても閉じない（閉じるのは「✕ 閉じる」とEscだけ） -->
+    <div id="tourOverlay" class="tour-overlay hidden"></div>
     <div id="tourCard" class="tour-card pos-bottom hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
         <div class="tour-card-head">
             <span id="tourStepBadge" class="tour-step-badge">🔰 ステップ 1 / 8</span>
@@ -1666,6 +1692,18 @@
                 <button type="button" id="tourPrevBtn" class="tour-btn-prev" onclick="window.prevCoachStep()">◀ 戻る</button>
                 <button type="button" id="tourNextBtn" class="tour-btn-next" onclick="window.nextCoachStep()">次へ ▶</button>
             </div>
+        </div>
+    </div>
+    <!-- 2026-12-12 追加：途中で閉じたガイドを「続きから／最初から」選ぶ小さな画面 -->
+    <div id="tourResumeBox" class="tour-resume-box hidden" role="dialog" aria-modal="false" aria-labelledby="tourResumeTitle">
+        <div class="tour-card-head">
+            <span id="tourResumeTitle" class="tour-step-badge">🔰 使い方ガイド</span>
+            <button type="button" class="tour-close-btn" onclick="window.closeCoachResumeChoice()">✕ 閉じる</button>
+        </div>
+        <p class="tour-body" id="tourResumeMsg">前回は途中で閉じました。どちらから見ますか？</p>
+        <div class="tour-resume-btns">
+            <button type="button" id="tourResumeContinueBtn" class="tour-btn-next" onclick="window.resumeCoachTour()">▶ 続きから</button>
+            <button type="button" id="tourResumeRestartBtn" class="tour-btn-prev" onclick="window.restartCoachTour()">⏮ 最初から</button>
         </div>
     </div>
 
@@ -4180,6 +4218,8 @@
             if (cloneToast) cloneToast.classList.add('hidden');
             if (cloneTourOverlay) cloneTourOverlay.classList.add('hidden');
             if (cloneTourCard) cloneTourCard.classList.add('hidden');
+            const cloneTourResume = cloneDoc.querySelector('#tourResumeBox');
+            if (cloneTourResume) cloneTourResume.classList.add('hidden');
             cloneDoc.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
             if (cloneSaveNotice) cloneSaveNotice.classList.add('hidden');
             if (cloneThumbList) cloneThumbList.innerHTML = '';
@@ -4778,18 +4818,102 @@
             }
         }
 
-        window.startCoachTour = function() {
+        // 2026-12-12 追加：途中で閉じたステップを覚える（このページ内の変数＋sessionStorage。サーバーには送りません）
+        const COACH_RESUME_KEY = 'kakusukun_coach_resume_step_v1';
+        let coachResumeStepMemory = -1;     // 途中で閉じたステップ（0始まり）。-1 = 記録なし
+        let coachTourStartScrollY = 0;      // ガイドを始める前のスクロール位置
+        let coachResumeLastFocus = null;
+
+        function getCoachResumeStep() {
+            let idx = coachResumeStepMemory;
+            if (idx < 0) {
+                try {
+                    const raw = window.sessionStorage.getItem(COACH_RESUME_KEY);
+                    if (raw !== null) idx = parseInt(raw, 10);
+                } catch (e) { /* 保存が使えない環境では変数だけ使う */ }
+            }
+            if (!Number.isInteger(idx) || idx <= 0 || idx >= COACH_TOUR_STEPS.length) return -1;
+            return idx;
+        }
+        function setCoachResumeStep(idx) {
+            coachResumeStepMemory = (Number.isInteger(idx) && idx > 0) ? idx : -1;
+            try {
+                if (coachResumeStepMemory > 0) {
+                    window.sessionStorage.setItem(COACH_RESUME_KEY, String(coachResumeStepMemory));
+                } else {
+                    window.sessionStorage.removeItem(COACH_RESUME_KEY);
+                }
+            } catch (e) { /* 何もしない */ }
+        }
+
+        function isCoachResumeOpen() {
+            const box = document.getElementById('tourResumeBox');
+            return !!box && !box.classList.contains('hidden');
+        }
+
+        function beginCoachTour(startIndex) {
             if (isFullscreenEditor) {
                 window.toggleFullscreenEditor();
             }
+            coachTourStartScrollY = window.scrollY || window.pageYOffset || 0;
             coachTourActive = true;
-            coachTourStepIndex = 0;
+            coachTourStepIndex = (Number.isInteger(startIndex) && startIndex >= 0 && startIndex < COACH_TOUR_STEPS.length) ? startIndex : 0;
             coachSavedWorkspaceHidden = workspaceSection.classList.contains('hidden');
             coachDrewPlaceholderCanvas = false;
 
             document.getElementById('tourOverlay').classList.remove('hidden');
             document.getElementById('tourCard').classList.remove('hidden');
             renderCoachStep();
+            const nextBtn = document.getElementById('tourNextBtn');
+            if (nextBtn && nextBtn.focus) { try { nextBtn.focus({ preventScroll: true }); } catch (e) {} }
+        }
+
+        // 「🔰 使い方ガイド」ボタン・ウェルカムボードから呼ばれる。
+        // 途中で閉じた記録があれば「続きから／最初から」を選んでもらう（数字を渡したときは、そのステップから始める）
+        window.startCoachTour = function(fromStep) {
+            if (coachTourActive) return;
+            if (typeof fromStep === 'number') {
+                window.closeCoachResumeChoice(true);
+                beginCoachTour(fromStep);
+                return;
+            }
+            const resumeIdx = getCoachResumeStep();
+            if (resumeIdx > 0) {
+                const box = document.getElementById('tourResumeBox');
+                const contBtn = document.getElementById('tourResumeContinueBtn');
+                const msg = document.getElementById('tourResumeMsg');
+                if (box && contBtn) {
+                    contBtn.textContent = `▶ 続きから（ステップ${resumeIdx + 1}）`;
+                    if (msg) msg.textContent = `前回は ステップ${resumeIdx + 1} / ${COACH_TOUR_STEPS.length} で閉じました。どちらから見ますか？`;
+                    coachResumeLastFocus = document.activeElement;
+                    box.classList.remove('hidden');
+                    try { contBtn.focus({ preventScroll: true }); } catch (e) {}
+                    return;
+                }
+            }
+            beginCoachTour(0);
+        };
+
+        window.resumeCoachTour = function() {
+            const idx = getCoachResumeStep();
+            window.closeCoachResumeChoice(true);
+            beginCoachTour(idx > 0 ? idx : 0);
+        };
+
+        window.restartCoachTour = function() {
+            window.closeCoachResumeChoice(true);
+            beginCoachTour(0);
+        };
+
+        // noRestoreFocus = true のときは、すぐガイドを始めるのでフォーカスを戻さない
+        window.closeCoachResumeChoice = function(noRestoreFocus) {
+            const box = document.getElementById('tourResumeBox');
+            if (!box || box.classList.contains('hidden')) return;
+            box.classList.add('hidden');
+            if (noRestoreFocus !== true && coachResumeLastFocus && coachResumeLastFocus.focus && document.contains(coachResumeLastFocus)) {
+                try { coachResumeLastFocus.focus({ preventScroll: true }); } catch (e) {}
+            }
+            coachResumeLastFocus = null;
         };
 
         window.nextCoachStep = function() {
@@ -4798,7 +4922,7 @@
                 coachTourStepIndex++;
                 renderCoachStep();
             } else {
-                window.endCoachTour();
+                window.endCoachTour(true);
                 showToast('🔰 使い方ガイドが完了しました！');
             }
         };
@@ -4809,8 +4933,10 @@
             renderCoachStep();
         };
 
-        window.endCoachTour = function() {
+        // completed = true：最後まで見た（記録を消す）／それ以外：途中で閉じた（ステップを覚える）
+        window.endCoachTour = function(completed) {
             if (!coachTourActive) return;
+            setCoachResumeStep(completed === true ? -1 : coachTourStepIndex);
             coachTourActive = false;
             clearCoachHighlight();
             document.getElementById('tourOverlay').classList.add('hidden');
@@ -4826,10 +4952,18 @@
                 mainCanvas.removeAttribute('style');
                 coachDrewPlaceholderCanvas = false;
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // 2026-12-12 変更：先頭へ戻さず、ガイドを始める前の位置へ戻す（途中のなめらかなスクロールも止める）
+            window.scrollTo({ top: coachTourStartScrollY, left: 0, behavior: 'auto' });
+            const guideBtn = document.getElementById('coachGuideBtn');
+            if (guideBtn && guideBtn.focus) { try { guideBtn.focus({ preventScroll: true }); } catch (e) {} }
         };
 
         document.addEventListener('keydown', (e) => {
+            if (!coachTourActive && isCoachResumeOpen() && (e.key === 'Escape' || e.key === 'Esc')) {
+                e.preventDefault();
+                window.closeCoachResumeChoice();
+                return;
+            }
             if (!coachTourActive) return;
             if (e.key === 'Escape') {
                 window.endCoachTour();
